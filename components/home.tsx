@@ -20,9 +20,9 @@ function Hero() {
       <Ribbons tone="light" />
       <div className="wrap">
         <div className="hero-copy">
-          <Eyebrow>Security engineering in Nigeria</Eyebrow>
+          <Eyebrow>Hikvision supplier and installer in Nigeria</Eyebrow>
           <h1 id="hero-title">Intelligent Security. <em>Engineered for Protection.</em></h1>
-          <p>Haelsoft Security designs, supplies, installs and maintains Hikvision-focused video surveillance and integrated security systems for homes, businesses and critical facilities.</p>
+          <p>Haelsoft Security supplies and installs Hikvision CCTV, access control and intercom systems across Nigeria. We design each system for its site, and maintain it after handover.</p>
           <div className="actions">
             <EnquireLink className="button" context={{ type: "survey", source: "Hero" }}>Request a security consultation</EnquireLink>
             <a className="button dark" href={to("/products")}>Explore Hikvision products <Arrow /></a>

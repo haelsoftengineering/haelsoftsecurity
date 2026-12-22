@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { enquiryTypes, validate } from "../lib/enquiry.ts";
+import { routes } from "../lib/routes.ts";
 import { storageTB } from "../lib/storage.ts";
 
 const quote = { fullName: "Ada", email: "ada@example.com", phone: "+234 800 000 0000", customerType: "SME", location: "Lagos", solution: "CCTV", description: "Shop", consent: true };
@@ -23,4 +24,11 @@ test("bad email, local phone number, unknown option and unknown field are refuse
 });
 test("16 cameras at 4 Mbps for 30 full days need about 20.7 TB", () => {
   assert.equal(storageTB(16, 4, 24, 30).toFixed(1), "20.7");
+});
+test("search titles and descriptions are filled in, unique and claim no Hikvision appointment", () => {
+  for (const key of ["title", "description"]) {
+    const values = routes.map((r) => r[key]);
+    assert.equal(new Set(values).size, values.length);
+    for (const value of values) assert.doesNotMatch(value, /undefined|dealer|distributor|authorised|official/i);
+  }
 });

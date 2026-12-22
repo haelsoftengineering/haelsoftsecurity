@@ -20,7 +20,7 @@ export default async function Page({ params }: Props) {
   if (!page) notFound();
   return (
     <>
-      {path === "/" && <JsonLd data={{ "@type": "Organization", name: business.name, url: siteUrl, description: business.descriptor, parentOrganization: { "@type": "Organization", name: business.parent }, ...(business.phone && { telephone: business.phone }), ...(business.email && { email: business.email }), logo: new URL("/icon.svg", siteUrl).href, areaServed: { "@type": "Country", name: "Nigeria" } }} />}
+      {path === "/" && <JsonLd data={{ "@type": "Organization", name: business.name, url: siteUrl, description: routes[0].description, parentOrganization: { "@type": "Organization", name: business.parent }, ...(business.phone && { telephone: business.phone }), ...(business.email && { email: business.email }), logo: new URL("/icon.svg", siteUrl).href, areaServed: { "@type": "Country", name: "Nigeria" } }} />}
       {page()}
     </>
   );

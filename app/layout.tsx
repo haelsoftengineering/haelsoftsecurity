@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { allowIndexing, siteUrl } from "@/lib/config";
+import { routes } from "@/lib/routes";
 import "./globals.css";
 
 const archivo = localFont({
@@ -12,8 +13,7 @@ const archivo = localFont({
   display: "swap",
 });
 
-const title = "Haelsoft Security | Security engineering and systems integration in Nigeria";
-const description = "Hikvision-focused video surveillance, access control and integrated security systems, designed, installed and maintained for homes, businesses and critical facilities in Nigeria.";
+const { title, description } = routes[0];
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
