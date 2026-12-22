@@ -1,0 +1,66 @@
+# Haelsoft Security website
+
+Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. It holds every public page. The enquiry service and admin are a separate Django project in `backend/`, with its own README. Page content still lives in code. A content editor for products and pages is not built yet.
+
+## Run it
+
+Needs Node.js 22 or later.
+
+```sh
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+`npm run build && npm start` runs the production version on port 3000.
+
+## Settings
+
+Every setting is in `.env.example`. A contact detail that is left empty shows as "to be supplied". Nothing is guessed. Search engines are blocked until `NEXT_PUBLIC_ALLOW_INDEXING=true`.
+
+Public settings of the live site are in `.env.production`. Never put a secret there.
+
+## Cloudflare
+
+The site runs on Cloudflare Workers through OpenNext. `wrangler.jsonc` names the domain, and `worker.js` sends `www` to the main address.
+
+Cloudflare builds the site from this repository on each push to `main`, with these settings:
+
+- Build command: `npm run cf:build`
+- Deploy command: `npm run cf:deploy`
+
+To connect the enquiry service, add `ENQUIRY_API_URL` and the secret `ENQUIRY_API_TOKEN` to the Worker. Until then the form says that it is not open and gives the phone number.
+
+`npm run cf:preview` runs the same build on this computer.
+
+## Pages
+
+`lib/routes.ts` lists every page with its title and description. Metadata, the sitemap and the review copy read from it. `components/pages.tsx` holds the page for each path.
+
+## Enquiries
+
+`POST /api/enquiries` checks each enquiry and passes it to `ENQUIRY_API_URL`, the service in `backend/`. That service saves it and answers with `{"reference": "..."}`. Any other answer is shown to the visitor as not sent.
+
+`CLIENT_IP_HEADER` names the header that holds the visitor's address. `wrangler.jsonc` sets it for Cloudflare. Without it, only the limit on all enquiries per hour applies.
+
+## Content
+
+- `lib/models.ts`: camera models, each with its source and review date
+- `lib/model-details.ts`: full specifications, copied from Hikvision's document for each exact model
+- `lib/details.ts`: longer text for families, solutions, industries, services and guides
+- `lib/content.ts`: short summaries, product ranges, stages and FAQs
+- `lib/enquiry.ts`: the four forms and their rules, shared by browser and server
+- `public/brand`: proposed logo files
+
+Before you add a product, take its exact model and facts from Hikvision's datasheet for that model, and note the source beside it. Never copy facts from a similar model. A model without a number has no page of its own.
+
+## Checks
+
+```sh
+npm run typecheck
+npm test
+npm run build && npm start   # then, in a second terminal:
+npm run test:browser         # needs Chrome; set CHROME to its path if it is not found
+```
+
+`npm run preview:build` writes a static review copy to `preview/`.

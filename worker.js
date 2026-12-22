@@ -1,0 +1,16 @@
+// Entry point on Cloudflare. `npm run cf:build` creates .open-next/.
+import site from "./.open-next/worker.js";
+
+export default {
+  fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    // Cloudflare says here how the visitor connected.
+    const insecure = request.headers.get("cf-visitor")?.includes('"http"');
+    if (insecure || url.hostname.startsWith("www.")) {
+      url.protocol = "https:";
+      url.hostname = url.hostname.replace(/^www\./, "");
+      return Response.redirect(url.href, 308);
+    }
+    return site.fetch(request, env, ctx);
+  },
+};

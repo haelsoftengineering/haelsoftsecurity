@@ -1,0 +1,20 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "haelsoft-security-admin",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-17",
+  "containers": [
+    {
+      "class_name": "Backend",
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "./Dockerfile", "build_context": "." } }
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "BACKEND", "class_name": "Backend" }] },
+  "exports": { "Backend": { "type": "durable-object", "storage": "sqlite" } },
+  // Keeps Django awake and retries emails that failed. New enquiries send theirs at once.
+  "triggers": { "crons": ["*/10 * * * *"] },
+  // Set DJANGO_ALLOWED_HOSTS to the admin's address before the first deploy. Secrets go in with `wrangler secret put`.
+  "vars": { "DJANGO_ALLOWED_HOSTS": "", "DB_PORT": "5432", "DB_SSLMODE": "require" },
+  "observability": { "enabled": true }
+}

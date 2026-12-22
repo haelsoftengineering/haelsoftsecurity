@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "haelsoftsecurity",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // The site answers only on its own domain. Cloudflare creates the DNS records and certificates.
+  "routes": [
+    { "pattern": "haelsoftsecurity.com", "custom_domain": true },
+    { "pattern": "www.haelsoftsecurity.com", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Cloudflare fills this header with the visitor's address. Secrets (ENQUIRY_API_TOKEN) are set with `wrangler secret put`.
+  "vars": { "CLIENT_IP_HEADER": "cf-connecting-ip" },
+  "observability": { "enabled": true }
+}

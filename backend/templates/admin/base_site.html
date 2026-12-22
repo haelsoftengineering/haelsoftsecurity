@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title }}{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">
+  <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M2 2h7v28H2zM23 2h7v28h-7z" fill="#fff"/><path d="M9 12.6 23 8v16L9 19.4z" fill="#d7000f"/></svg>
+  {{ site_header }}</a></div>
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  :root, html[data-theme="light"] {
+    --primary: #d7000f; --secondary: #0b0b0c; --accent: #fff; --primary-fg: #fff;
+    --header-bg: #0b0b0c; --header-color: #fff; --header-branding-color: #fff; --header-link-color: #fff; --breadcrumbs-bg: #2a2a2d; --breadcrumbs-fg: #d8d8dc;
+    --link-fg: #ad000c; --link-hover-color: #0b0b0c; --link-selected-fg: #ad000c;
+    --button-bg: #d7000f; --button-hover-bg: #ad000c; --default-button-bg: #d7000f; --default-button-hover-bg: #ad000c;
+    --object-tools-bg: #55555c; --object-tools-hover-bg: #0b0b0c; --selected-row: #fdecee; --selected-bg: #fdecee;
+  }
+  html[data-theme="dark"] { --primary: #ad000c; --header-bg: #0b0b0c; --button-bg: #ad000c; --default-button-bg: #ad000c; --link-fg: #ff8a8f; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --primary: #ad000c; --header-bg: #0b0b0c; --button-bg: #ad000c; --default-button-bg: #ad000c; --link-fg: #ff8a8f; } }
+  #site-name a { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
+  .answers div { display: flex; gap: 12px; } .answers dt { min-width: 15em; font-weight: 600; margin: 0; } .answers dd { margin: 0; }
+</style>
+{% endblock %}

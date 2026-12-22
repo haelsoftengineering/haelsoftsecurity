@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.open-next/
+.wrangler/
+preview/
+*.tsbuildinfo
+.env*
+!.env.example
+!.env.production
+.dev.vars*
+__pycache__/
+staticfiles/
+.venv/

@@ -1,0 +1,10 @@
+.env*
+.dev.vars*
+.wrangler
+**/__pycache__
+staticfiles
+scripts
+worker
+wrangler.jsonc
+Dockerfile
+README.md
