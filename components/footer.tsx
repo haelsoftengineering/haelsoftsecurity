@@ -34,7 +34,6 @@ export function Footer() {
         </div>
         <div className="legal">
           <p>Haelsoft Security is an independent business and does not claim authorised Hikvision partner, distributor or reseller status. Hikvision and its product names are trademarks of their owner. Product images: Hikvision.</p>
-          <p><Pending>Terms of use to be supplied before launch</Pending></p>
         </div>
       </div>
     </footer>

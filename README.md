@@ -31,6 +31,12 @@ Cloudflare builds the site from this repository on each push to `main`, with the
 
 To connect the enquiry service, add `ENQUIRY_API_URL` and the secret `ENQUIRY_API_TOKEN` to the Worker. Until then the form says that it is not open and gives the phone number.
 
+## Search engines and AI agents
+
+`NEXT_PUBLIC_ALLOW_INDEXING=true` opens the site. `robots.txt` allows every crawler, the sitemap lists the finished pages, and `/llms.txt` gives AI agents a plain-text guide. A page marked `draft: true` in `lib/routes.ts` stays out of all of them. Remove the mark once the page is approved.
+
+Still to come: the full privacy notice (data controller, lawful basis under the Nigeria Data Protection Act 2023, how long enquiries are kept, who receives them, how to ask for access or deletion), terms of use, the team, and the first approved project.
+
 ## Pages
 
 `lib/routes.ts` lists every page with its title and description. Metadata, the sitemap and the review copy read from it. `components/pages.tsx` holds the page for each path.

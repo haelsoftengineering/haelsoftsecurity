@@ -3,7 +3,8 @@ import { familyDetails, familySlugs, guides, industryDetails, services, solution
 import { modelDetails } from "./model-details.ts";
 import { models, type Model } from "./models.ts";
 
-export type Route = { path: string; title: string; description: string };
+/** A draft page stays open to visitors but out of search results, the sitemap and llms.txt. */
+export type Route = { path: string; title: string; description: string; draft?: true };
 
 export const solutionPath = (id: keyof typeof solutionDetails) => `/solutions/${solutionDetails[id].slug}`;
 export const industryPath = (id: string) => `/industries/${industryDetails[id].slug}`;
@@ -25,11 +26,12 @@ export const routes: Route[] = [
   ...industries.map((i) => ({ path: industryPath(i.id), title: `Security for ${i.name.toLowerCase()}`, description: i.challenge })),
   { path: "/services", title: "Services", description: "Consultation, system design, supply, installation, integration, training, maintenance and upgrades for security systems." },
   ...services.map((s) => ({ path: `/services/${s.slug}`, title: s.name, description: s.summary })),
-  { path: "/projects", title: "Projects", description: "What a Haelsoft Security case study includes, and why we publish only with the client’s written permission." },
+  { path: "/projects", title: "Projects", description: "What a Haelsoft Security case study includes, and why we publish only with the client’s written permission.", draft: true },
   { path: "/resources", title: "Resources", description: "Guides, datasheets, a storage calculator and answers to common questions about security systems." },
-  ...guides.map((g) => ({ path: `/resources/${g.slug}`, title: g.title, description: g.summary })),
+  ...guides.map((g) => ({ path: `/resources/${g.slug}`, title: g.title, description: g.summary, draft: true as const })),
   { path: "/contact", title: "Contact", description: "Request a quote, book a site survey, ask for maintenance or send a partner enquiry." },
-  { path: "/privacy", title: "Privacy", description: "What this website collects when you send an enquiry, and why." },
+  { path: "/privacy", title: "Privacy", description: "What this website collects when you send an enquiry, and why.", draft: true },
 ];
 
+export const listedRoutes = routes.filter((r) => !r.draft);
 export const routeFor = (path: string) => routes.find((r) => r.path === path);

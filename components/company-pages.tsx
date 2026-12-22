@@ -37,7 +37,6 @@ export function AboutPage() {
       <Section title="Our relationship with Hikvision">
         <div className="notice"><p>We are an independent company that specialises in Hikvision technology. We are not a Hikvision subsidiary, and Hikvision has not endorsed this website. If we receive a formal partner status, we will state it here with its exact wording.</p></div>
       </Section>
-      <Section title="The team" tone="soft"><div className="notice"><Pending>Names, roles and photographs to be supplied, with each person’s permission</Pending></div></Section>
     </Shell>
   );
 }
@@ -84,7 +83,7 @@ export function GuidePage({ slug }: { slug: string }) {
       <section className="block">
         <div className="wrap article">
           <article>
-            <Pending>Draft: a Haelsoft engineer must review this guide before launch</Pending>
+            <Pending>Draft: a Haelsoft engineer has not reviewed this guide yet</Pending>
             {g.sections.map((s) => <section key={s.heading}><h2>{s.heading}</h2>{s.text.map((t) => <p key={t}>{t}</p>)}</section>)}
           </article>
           {slug === "plan-storage" && <StorageEstimator />}
@@ -120,15 +119,14 @@ export function ContactPage() {
 export function PrivacyPage() {
   return (
     <Shell current="/privacy" enquiry={{ source: "Privacy page" }}>
-      <PageHero trail={[{ name: "Privacy", path: "/privacy" }]} eyebrow="Privacy" title="What this website collects" text="This page describes how the website works. It is a draft, and a qualified adviser must complete it before launch." />
+      <PageHero trail={[{ name: "Privacy", path: "/privacy" }]} eyebrow="Privacy" title="What this website collects" text="This page describes how the website works. It is a draft, and the full privacy notice will replace it." />
       <section className="block">
         <div className="wrap article">
           <article>
-            <Pending>Draft: legal review required</Pending>
+            <Pending>Draft: legal review still to come</Pending>
             <section><h2>When you send an enquiry</h2><p>We receive what you type in the form: your name, contact details, the location of the site and what you tell us about the project. We also record which page the form was sent from. We use this to answer your enquiry.</p><p>Please do not send passwords, camera footage or detailed site plans through the form.</p></section>
             <section><h2>Marketing</h2><p>We send marketing messages only if you tick the separate box for them. You can send an enquiry without it.</p></section>
             <section><h2>Visitor statistics</h2><p>If statistics are turned on, the website counts pages viewed and buttons pressed. It does not pass what you type in a form to a statistics service.</p></section>
-            <section><h2>To be completed</h2><Ticks items={["Legal name and address of the data controller", "Lawful basis under the Nigeria Data Protection Act 2023", "How long enquiries are kept", "Who else receives them, such as hosting and email providers", "How to ask for a copy, a correction or deletion", "Contact for privacy questions and complaints"]} /></section>
           </article>
         </div>
       </section>

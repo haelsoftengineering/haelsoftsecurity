@@ -12,7 +12,7 @@ import { Faqs, RangeCard } from "./cards";
 import { Shell } from "./shell";
 import { Solutions } from "./solutions";
 import { StorageEstimator } from "./storage-estimator";
-import { Arrow, EnquireLink, Eyebrow, Pending } from "./ui";
+import { Arrow, EnquireLink, Eyebrow } from "./ui";
 
 function Hero() {
   return (
@@ -167,7 +167,6 @@ function Projects() {
         <div><Eyebrow>Projects</Eyebrow><h2 id="projects-title">Projects appear here only <em>with the client’s permission</em></h2></div>
         <div>
           <p>A published case study can reveal how a building is protected. We ask for written approval and review every photo before anything goes online.</p>
-          <Pending>For Haelsoft: supply the first approved project, with photos and written consent</Pending>
         </div>
       </div>
     </section>
