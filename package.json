@@ -7,14 +7,16 @@
     "build": "opennextjs-cloudflare build && opennextjs-cloudflare populateCache local",
     "start": "wrangler dev",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/lib.test.mjs",
+    "test": "node --test tests/lib.test.mjs tests/office.test.mjs",
     "test:browser": "node tests/browser.mjs http://localhost:8787",
+    "test:admin": "node tests/admin.mjs",
     "preview:build": "node scripts/build-preview.mjs",
     "cf:build": "npm run build",
     "cf:deploy": "wrangler deploy"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.21.2",
+    "jose": "^6.3.1",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

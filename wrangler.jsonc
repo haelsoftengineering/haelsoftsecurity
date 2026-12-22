@@ -9,12 +9,23 @@
   // The site answers only on its own domain. Cloudflare creates the DNS records and certificates.
   "routes": [
     { "pattern": "haelsoftsecurity.com", "custom_domain": true },
-    { "pattern": "www.haelsoftsecurity.com", "custom_domain": true }
+    { "pattern": "www.haelsoftsecurity.com", "custom_domain": true },
+    { "pattern": "admin.haelsoftsecurity.com", "custom_domain": true }
   ],
   "workers_dev": false,
   "preview_urls": false,
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  // Cloudflare fills this header with the visitor's address. Secrets (ENQUIRY_API_TOKEN) are set with `wrangler secret put`.
-  "vars": { "CLIENT_IP_HEADER": "cf-connecting-ip" },
+  // The database for enquiries and the admin. Cloudflare creates it with the first deployment.
+  "durable_objects": { "bindings": [{ "name": "OFFICE", "class_name": "Office" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Office"] }],
+  "send_email": [{ "name": "EMAIL" }],
+  "vars": {
+    "ADMIN_HOST": "admin.haelsoftsecurity.com",
+    // From Cloudflare Access. While either is empty, the admin and the enquiry form stay closed.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    // Whoever signs in first with one of these addresses becomes an owner. Separate them with commas.
+    "OWNER_EMAILS": ""
+  },
   "observability": { "enabled": true }
 }

@@ -1,6 +1,6 @@
 # Haelsoft Security website
 
-Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. It holds every public page. The enquiry service and admin are a separate Django project in `backend/`, with its own README. Page content still lives in code. A content editor for products and pages is not built yet.
+Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. It holds every public page. The enquiry system and its admin are in `server/`, and run in the same Cloudflare Worker. Page content still lives in code. A content editor for products and pages is not built yet.
 
 ## Run it
 
@@ -29,7 +29,7 @@ Cloudflare builds the site from this repository on each push to `main`, with the
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
 
-To connect the enquiry service, add `ENQUIRY_API_URL` and the secret `ENQUIRY_API_TOKEN` to the Worker. Until then the form says that it is not open and gives the phone number.
+The enquiry form and the admin stay closed until the admin is set up, as described below. Until then the form says that it is not open and gives the phone number.
 
 ## Search engines and AI agents
 
@@ -41,11 +41,26 @@ Still to come: the full privacy notice (data controller, lawful basis under the 
 
 `lib/routes.ts` lists every page with its title and description. Metadata, the sitemap and the review copy read from it. `components/pages.tsx` holds the page for each path.
 
-## Enquiries
+## Enquiries and the admin
 
-`POST /api/enquiries` checks each enquiry and passes it to `ENQUIRY_API_URL`, the service in `backend/`. That service saves it and answers with `{"reference": "..."}`. Any other answer is shown to the visitor as not sent.
+`POST /api/enquiries` checks each enquiry and saves it in a Cloudflare database (a Durable Object with SQLite). The team works on enquiries at `admin.haelsoftsecurity.com`.
 
-`CLIENT_IP_HEADER` names the header that holds the visitor's address. `wrangler.jsonc` sets it for Cloudflare. Without it, only the limit on all enquiries per hour applies.
+- `server/store.ts`: the tables and every rule about enquiries, people, routing and roles
+- `server/admin.ts`: the admin pages
+- `server/gate.ts` and `server/access.ts`: check who is asking, before anything else runs
+- `server/office.ts`: joins these to Cloudflare, and sends email
+
+People sign in through Cloudflare Access, so this site stores no passwords. The admin checks Access's signed token on every request.
+
+### Set up the admin
+
+1. In Cloudflare, open Zero Trust and add an Access application for `admin.haelsoftsecurity.com`. Allow only your team's email addresses.
+2. Put the team domain (`https://<team>.cloudflareaccess.com`), the application's audience tag and the first owner's email address in `vars` in `wrangler.jsonc`. None of these is a secret.
+3. Deploy, then sign in with the owner's address. Add other people under People. The form on the website opens at the same time.
+
+Email is off until an owner turns it on under Settings. First set up the domain under Email Sending in Cloudflare. It uses the `cf-bounce` subdomain, so it does not affect Google Workspace mail.
+
+Cloudflare can restore the database to any point in the last 30 days. An owner or manager can also export enquiries as CSV.
 
 ## Content
 
@@ -65,6 +80,7 @@ npm run typecheck
 npm test
 npm run build && npm start   # then, in a second terminal:
 npm run test:browser         # needs Chrome; set CHROME to its path if it is not found
+npm run test:admin           # after a build; starts its own local copy of Cloudflare
 ```
 
 `npm run preview:build` writes a static review copy to `preview/`.
