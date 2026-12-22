@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-`npm run build && npm start` runs the production version on port 3000.
+`npm run build && npm start` runs the production version in a local copy of Cloudflare, on port 8787.
 
 ## Settings
 
@@ -26,12 +26,10 @@ The site runs on Cloudflare Workers through OpenNext. `wrangler.jsonc` names the
 
 Cloudflare builds the site from this repository on each push to `main`, with these settings:
 
-- Build command: `npm run cf:build`
-- Deploy command: `npm run cf:deploy`
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
 
 To connect the enquiry service, add `ENQUIRY_API_URL` and the secret `ENQUIRY_API_TOKEN` to the Worker. Until then the form says that it is not open and gives the phone number.
-
-`npm run cf:preview` runs the same build on this computer.
 
 ## Pages
 

@@ -4,15 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "opennextjs-cloudflare build && opennextjs-cloudflare populateCache local",
+    "start": "wrangler dev",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/lib.test.mjs",
-    "test:browser": "node tests/browser.mjs http://localhost:3000",
+    "test:browser": "node tests/browser.mjs http://localhost:8787",
     "preview:build": "node scripts/build-preview.mjs",
-    "cf:build": "opennextjs-cloudflare build",
-    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare populateCache local && wrangler dev",
-    "cf:deploy": "opennextjs-cloudflare deploy"
+    "cf:build": "npm run build",
+    "cf:deploy": "wrangler deploy"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.21.2",

@@ -2,6 +2,8 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "haelsoftsecurity",
   "main": "worker.js",
+  // Builds the site if the build step was skipped.
+  "build": { "command": "test -f .open-next/worker.js || npm run build" },
   "compatibility_date": "2026-12-17",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   // The site answers only on its own domain. Cloudflare creates the DNS records and certificates.
