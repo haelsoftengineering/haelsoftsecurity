@@ -1,4 +1,10 @@
 import type { SolutionId } from "./content.ts";
+import * as published from "./published.ts";
+import { read, type Doc } from "./schema.ts";
+
+/** Replaces each entry's text with its published edit, where there is one. */
+const withEdits = <K extends string, T>(entries: Record<K, T>, edits: Record<string, Doc>, change: (entry: T, edit: Doc) => T) =>
+  Object.fromEntries(Object.entries<T>(entries).map(([key, entry]) => [key, edits[key] ? change(entry, edits[key]) : entry])) as Record<K, T>;
 
 /** Longer content for the solution, industry, service and product family pages. Short summaries stay in content.ts. */
 
@@ -18,7 +24,7 @@ export const familySlugs: Record<string, FamilySlug> = {
 
 type FamilyDetail = { overview: string; types: { name: string; text: string }[]; uses: string[]; tell: string[]; solution: string; solutions: SolutionId[]; image?: { src: string; alt: string } };
 
-export const familyDetails: Record<FamilySlug, FamilyDetail> = {
+const familyDetailsInCode: Record<FamilySlug, FamilyDetail> = {
   "video-surveillance": {
     overview: "Network cameras send video over a data cable, which usually carries their power too. The family covers everything from a small camera over a shop door to a long-range unit on a perimeter.",
     types: [
@@ -133,10 +139,11 @@ export const familyDetails: Record<FamilySlug, FamilyDetail> = {
     solution: "Central monitoring", solutions: ["central", "access"],
   },
 };
+export const familyDetails = withEdits(familyDetailsInCode, published.family, (f, d) => ({ ...f, overview: d.overview, types: read.pairs(d.types), uses: read.list(d.uses), tell: read.list(d.tell) }));
 
 type SolutionDetail = { slug: string; challenge: string; where: string[]; chain: { name: string; text: string }[]; plan: { topic: string; text: string }[]; families: FamilySlug[]; industries: string[]; faqs: number[] };
 
-export const solutionDetails: Record<SolutionId, SolutionDetail> = {
+const solutionDetailsInCode: Record<SolutionId, SolutionDetail> = {
   video: {
     slug: "video-surveillance",
     challenge: "Many sites already have cameras, yet the footage does not help when something happens. The face is too small, the light was behind it, or the recording had already been overwritten.",
@@ -243,10 +250,11 @@ export const solutionDetails: Record<SolutionId, SolutionDetail> = {
     families: ["software", "recording-storage", "networking"], industries: ["banking", "corporate", "retail", "infrastructure"], faqs: [1, 3, 4],
   },
 };
+export const solutionDetails = withEdits(solutionDetailsInCode, published.solution, (s, d) => ({ ...s, challenge: d.challenge, where: read.list(d.where), chain: read.pairs(d.chain), plan: read.pairs(d.plan).map((p) => ({ topic: p.name, text: p.text })) }));
 
 type IndustryDetail = { slug: string; cases: { name: string; text: string }[]; solutions: SolutionId[]; families: FamilySlug[]; plan: string[] };
 
-export const industryDetails: Record<string, IndustryDetail> = {
+const industryDetailsInCode: Record<string, IndustryDetail> = {
   estates: {
     slug: "residential-estates",
     cases: [{ name: "Visitors at the gate", text: "Residents approve a visitor before the barrier opens, and the visit is recorded." }, { name: "Shared roads", text: "Cameras cover junctions and parking without looking into homes." }, { name: "The boundary fence", text: "Guards know which stretch of fence needs checking." }],
@@ -320,8 +328,9 @@ export const industryDetails: Record<string, IndustryDetail> = {
     plan: ["Design for loss of power and loss of network.", "Write the response procedure together with the site operator.", "Restrict who can see site layouts and camera positions."],
   },
 };
+export const industryDetails = withEdits(industryDetailsInCode, published.industry, (i, d) => ({ ...i, cases: read.pairs(d.cases), plan: read.list(d.plan) }));
 
-export const services: { slug: string; name: string; summary: string; includes: string[]; gives: string; ask: string; type: "survey" | "quote" | "maintenance" }[] = [
+const servicesInCode: { slug: string; name: string; summary: string; includes: string[]; gives: string; ask: string; type: "survey" | "quote" | "maintenance" }[] = [
   { slug: "consultation", name: "Consultation and site survey", summary: "We find out what you need to protect, then walk the site to see what could stop a system from working.", includes: ["A first call to understand the risk and the people involved", "A survey of entry points, light, distances, power and network", "A review of any system you already have", "A written record of requirements"], gives: "Written requirements and a site survey record", ask: "Book a site assessment", type: "survey" },
   { slug: "system-design", name: "System design", summary: "Every device gets a position and a reason before anything is bought.", includes: ["A coverage plan that shows what each camera sees", "Device selection for each position", "Storage, network and power calculations", "Drawings and a bill of quantities"], gives: "Coverage plan, drawings and bill of quantities", ask: "Ask for a design", type: "survey" },
   { slug: "supply", name: "Supply", summary: "You get an itemised quotation with exact models, so you can compare like with like.", includes: ["Model numbers confirmed against current Hikvision documents", "Availability and lead time checked at the time of quotation", "Warranty terms confirmed for that supply route", "Alternatives explained when a model is not available"], gives: "Itemised quotation", ask: "Request a quote", type: "quote" },
@@ -331,8 +340,12 @@ export const services: { slug: string; name: string; summary: string; includes: 
   { slug: "maintenance", name: "Maintenance and support", summary: "Lenses get dirty, drives wear out and passwords are forgotten. Regular checks find problems before an incident does.", includes: ["Planned visits for cleaning and health checks", "Fault finding and repair", "A review of firmware and user accounts", "A service report after each visit"], gives: "Service report", ask: "Request maintenance", type: "maintenance" },
   { slug: "upgrades", name: "Upgrades and expansion", summary: "We keep what still works and replace what holds the system back.", includes: ["A check of current cameras, cabling, recorder and storage", "A plan for new buildings, doors or cameras", "Storage and network capacity for the larger system", "A changeover that limits gaps in recording"], gives: "Upgrade plan", ask: "Plan an upgrade", type: "maintenance" },
 ];
+export const services = servicesInCode.map((s) => {
+  const d = published.service[s.slug];
+  return d ? { ...s, summary: d.summary, includes: read.list(d.includes), gives: d.gives, ask: d.ask } : s;
+});
 
-export const guides: { slug: string; title: string; summary: string; minutes: number; sections: { heading: string; text: string[] }[] }[] = [
+const guidesInCode: { slug: string; title: string; summary: string; minutes: number; sections: { heading: string; text: string[] }[] }[] = [
   {
     slug: "choose-a-camera", title: "How to choose a security camera", minutes: 3,
     summary: "Start with what the picture must show. Resolution comes later.",
@@ -363,4 +376,11 @@ export const guides: { slug: string; title: string; summary: string; minutes: nu
       { heading: "Existing equipment", text: ["Have the recorder’s location and the administrator’s login available on the day. Never send a password in an enquiry form."] },
     ],
   },
+];
+/** Guides that an engineer has approved. The others stay out of search. */
+export const approvedGuides = new Set(Object.entries(published.guide).filter(([, d]) => d.approved).map(([slug]) => slug));
+const guideFrom = (slug: string, d: Doc) => ({ slug, title: d.title, summary: d.summary, minutes: Number(d.minutes), sections: read.sections(d.sections) });
+export const guides = [
+  ...guidesInCode.map((g) => (published.guide[g.slug] ? guideFrom(g.slug, published.guide[g.slug]) : g)),
+  ...Object.entries(published.guide).filter(([slug]) => !guidesInCode.some((g) => g.slug === slug)).map(([slug, d]) => guideFrom(slug, d)),
 ];

@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { adminPage } from "../server/admin.ts";
+import { currentDocuments } from "../lib/documents.ts";
+import { Content } from "../server/content.ts";
+import { kinds, problems, read, write } from "../lib/schema.ts";
 import { html } from "../server/html.ts";
 import { Store } from "../server/store.ts";
 
@@ -12,15 +15,16 @@ const owners = ["boss@example.com"];
 function office() {
   const db = new DatabaseSync(":memory:");
   const clock = { now: Date.parse("2026-12-22T09:00:00Z") };
-  const store = new Store((query, ...values) => db.prepare(query).all(...values).map((row) => ({ ...row })), () => clock.now);
+  const store = new Store((query, ...values) => db.prepare(query).all(...values.map((v) => (v instanceof ArrayBuffer ? new Uint8Array(v) : v))).map((row) => ({ ...row })), () => clock.now);
   const boss = store.signIn("Boss@example.com", owners);
   const add = (name, role) => {
     assert.deepEqual(store.savePerson(boss, null, { email: `${name}@example.com`, name, role }), {});
     return store.person(`${name}@example.com`);
   };
   const send = (changes = {}, visitor = "") => store.create({ ...quote, ...changes }, visitor);
-  const ask = (who, path, form) => adminPage(store, { method: form ? "POST" : "GET", url: `https://admin.test${path}`, form: Object.entries(form ?? {}) }, `${who}@example.com`, owners);
-  return { store, boss, add, send, ask, clock, db };
+  const content = new Content(store, currentDocuments());
+  const ask = (who, path, form, file) => adminPage(store, content, { method: form ? "POST" : "GET", url: `https://admin.test${path}`, form: Object.entries(form ?? {}), file }, `${who}@example.com`, owners);
+  return { store, content, boss, add, send, ask, clock, db };
 }
 
 test("an enquiry is saved once, however often it is sent", () => {
@@ -171,4 +175,92 @@ test("deleting an enquiry removes it and its notes, and needs its reference", ()
   assert.equal(ask("boss", `/enquiries/${reference}/delete`, { confirm: "yes" }).status, 422);
   assert.equal(ask("boss", `/enquiries/${reference}/delete`, { confirm: reference }).status, 303);
   assert.equal(db.prepare("SELECT (SELECT count(*) FROM enquiries) + (SELECT count(*) FROM notes) AS n").get().n, 0);
+});
+
+const png = { type: "image/png", data: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0, 0, 0, 0]).buffer };
+const camera = { model: "DS-TEST(1)/X", title: "Test Camera", family: "video-surveillance", shape: "Bullet", technology: "ColorVu", use: "Perimeter", image: "2cd23166", source: "test.pdf", reviewed: "2026-12-01", version: "0" };
+
+test("every text on the website survives a trip through the editor unchanged", () => {
+  for (const [kind, docs] of Object.entries(currentDocuments())) {
+    for (const [key, { doc }] of Object.entries(docs)) {
+      assert.deepEqual(Object.keys(doc).sort(), kinds[kind].fields.map((f) => f.name).sort(), `${kind} ${key}`);
+      for (const [name, value] of Object.entries(doc)) {
+        const type = kinds[kind].fields.find((f) => f.name === name).kind;
+        if (type in read) assert.equal(write[type](read[type](value)), value, `${kind} ${key} ${name}`);
+      }
+    }
+  }
+});
+
+test("a draft changes nothing until an approver publishes it", () => {
+  const { content, add, ask } = office();
+  add("writer", "editor");
+  add("approver", "approver");
+  const key = "?key=q1";
+  const before = content.get("faq", "q1").live;
+  assert.equal(ask("writer", `/content/faq/edit${key}`, { version: "0", q: "New question?", a: "New answer." }).status, 303);
+  assert.deepEqual(content.snapshot().content, {});
+  assert.equal(ask("writer", `/content/faq/publish${key}`, { version: "1" }).status, 422);
+  assert.equal(ask("writer", `/content/faq/send${key}`, {}).status, 303);
+  assert.match(ask("approver", `/content/faq/review${key}`).body, /Waiting for approval[\s\S]*New answer\./);
+  assert.equal(ask("approver", `/content/faq/publish${key}`, { version: "1" }).status, 422, "an outdated page cannot publish");
+  assert.equal(ask("approver", `/content/faq/publish${key}`, { version: "2" }).status, 303);
+  assert.deepEqual(content.snapshot().content, { faq: { q1: { q: "New question?", a: "New answer." } } });
+  assert.equal(content.pending(), true);
+  // The original text can be brought back.
+  const original = content.history("faq", "q1").at(-1);
+  assert.deepEqual(JSON.parse(original.doc), before);
+  ask("approver", `/content/faq/restore${key}`, { id: String(original.id) });
+  assert.deepEqual(content.get("faq", "q1").draft, before);
+  assert.equal(content.snapshot().content.faq.q1.q, "New question?");
+});
+
+test("a product without a model number, source or check date cannot be published", () => {
+  const { store, boss, content } = office();
+  for (const name of ["source", "reviewed", "image", "family"]) {
+    const { key } = content.save(boss, "product", null, { ...camera, model: `DS-${name}`, [name]: "" }, null);
+    const errors = content.publish(boss, "product", content.get("product", key), { version: "1" });
+    assert.ok(errors[name], name);
+  }
+  assert.ok(content.save(boss, "product", null, { ...camera, model: "" }, null).errors.model);
+  content.save(boss, "product", "colorvu-8mp", { ...content.get("product", "colorvu-8mp").live, version: "0" }, null);
+  assert.ok(content.publish(boss, "product", content.get("product", "colorvu-8mp"), { version: "1" }).model);
+  assert.deepEqual(content.snapshot().content, {});
+  assert.deepEqual(problems("product", { ...camera, reviewed: "2099-01-01" }), { reviewed: "The check date cannot be in the future" });
+  assert.equal(store.setting("buildNeeded"), "");
+});
+
+test("a new product gets its own address, and only its published picture is public", () => {
+  const { boss, content } = office();
+  const { key } = content.save(boss, "product", null, camera, png);
+  assert.equal(key, "ds-test1-x");
+  const { image } = content.get("product", key).draft;
+  assert.equal(content.publicImage(image), undefined);
+  assert.ok(content.save(boss, "product", null, camera, null).errors.model, "the same model cannot be added twice");
+  assert.ok(content.save(boss, "product", null, { ...camera, model: "B" }, { type: "image/png", data: new TextEncoder().encode("<svg onload=alert(1)>").buffer }).errors.image);
+  assert.deepEqual(content.publish(boss, "product", content.get("product", key), { version: "1" }), {});
+  assert.equal(content.publicImage(image).type, "image/png");
+  assert.deepEqual(content.snapshot().images, [image]);
+});
+
+test("wording that claims a Hikvision status needs a confirmation", () => {
+  const { boss, content } = office();
+  content.save(boss, "faq", "q1", { version: "0", q: "Are you a dealer?", a: "We are an authorised distributor." }, null);
+  const entry = content.get("faq", "q1");
+  assert.deepEqual(content.claims("faq", entry), ["dealer", "authorised", "distributor"]);
+  assert.ok(content.publish(boss, "faq", entry, { version: "1" }).claims);
+  assert.deepEqual(content.publish(boss, "faq", entry, { version: "1", claims: "yes" }), {});
+});
+
+test("each role edits only its own kind of content, and two editors cannot save over each other", () => {
+  const { add, ask } = office();
+  for (const role of ["editor", "product", "approver", "sales", "manager"]) add(role, role);
+  const may = (who) => ["faq", "product", "contact"].filter((kind) => ask(who, `/content/${kind}`).status === 200);
+  assert.deepEqual(["editor", "product", "approver", "sales", "manager"].map(may), [["faq"], ["product"], ["faq", "product", "contact"], [], []]);
+  assert.equal(ask("editor", "/").location, "/content");
+  assert.equal(ask("editor", "/?q=a").location, "/content");
+  assert.equal(ask("editor", "/export", {}).status, 404);
+  ask("editor", "/content/faq/edit?key=q2", { version: "0", q: "One", a: "One" });
+  assert.match(ask("approver", "/content/faq/edit?key=q2", { version: "0", q: "Two", a: "Two" }).body, /Someone else changed/);
+  assert.equal(ask("editor", "/content/__proto__").status, 404);
 });

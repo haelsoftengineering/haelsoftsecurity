@@ -1,6 +1,6 @@
 // Entry point on Cloudflare. `npm run cf:build` creates .open-next/.
 import site from "./.open-next/worker.js";
-import { admin } from "./server/gate.ts";
+import { admin, published } from "./server/gate.ts";
 
 export { Office } from "./server/office.ts";
 
@@ -15,6 +15,7 @@ export default {
       return Response.redirect(url.href, 308);
     }
     if (url.hostname === env.ADMIN_HOST) return admin(request, env);
+    if (request.method === "GET" && (url.pathname === "/api/content" || url.pathname.startsWith("/api/content/"))) return published(url, env);
     return site.fetch(request, env, ctx);
   },
 };

@@ -1,51 +1,16 @@
 import { enquiryTypes, solutionOptions, type EnquiryType } from "../lib/enquiry.ts";
-import { html, type Html } from "./html.ts";
+import { contentPage } from "./content-pages.ts";
+import type { Content, Upload } from "./content.ts";
+import { html } from "./html.ts";
 import { pageSize, roles, statuses, urgencies, type Enquiry, type Filters, type Person, type Role, type Store } from "./store.ts";
+import { area, day, errorList, input, layout, leads, pages, query, select, tick, when, writes, type Errors, type Form } from "./ui.ts";
 
-export type AdminRequest = { method: string; url: string; form: [string, string][] };
-export type AdminPage = { status: number; body?: string; location?: string; download?: string };
-type Form = Record<string, string>;
-type Errors = Record<string, string>;
+export type AdminRequest = { method: string; url: string; form: [string, string][]; file?: Upload };
+export type AdminPage = { status: number; body?: string; location?: string; download?: string; image?: { type: string; data: ArrayBuffer } };
 
 const typeLabels = Object.fromEntries(Object.entries(enquiryTypes).map(([id, t]) => [id, t.label])) as Record<EnquiryType, string>;
-const when = (iso: string) => new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" }).format(new Date(iso));
-const day = (date: string) => (date ? new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(date)) : "");
-const leads = (person: Person) => person.role === "owner" || person.role === "manager";
-
-function layout(person: Person | null, title: string, body: Html, current = "", notice = "") {
-  const links = person ? [["/", "Enquiries"], ...(leads(person) ? [["/routing", "Routing"], ["/activity", "Activity"]] : []), ...(person.role === "owner" ? [["/people", "People"], ["/settings", "Settings"]] : [])] : [];
-  return html`<!doctype html>
-<html lang="en-NG"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} | Haelsoft Security admin</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/admin.css"></head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header><div class="bar"><a class="brand" href="/"><b>Haelsoft Security</b> admin</a>${person && html`<nav aria-label="Main">${links.map(([href, label]) => html`<a href="${href}"${href === current && html` aria-current="page"`}>${label}</a>`)}</nav><span class="who">${person.name} <a href="/cdn-cgi/access/logout">Sign out</a></span>`}</div></header>
-<main id="main"><h1>${title}</h1>${notice && html`<p class="notice" role="status">${notice}</p>`}${body}</main></body></html>`.text;
-}
-
-const errorList = (errors: Errors) => {
-  const found = Object.entries(errors);
-  return found.length > 0 && html`<div class="problem" role="alert"><b>Nothing was saved.</b><ul>${found.map(([name, text]) => html`<li>${name === "form" ? text : html`<a href="#f-${name}">${text}</a>`}</li>`)}</ul></div>`;
-};
-
-/** One labelled field, joined to its hint and its error for screen readers. */
-function field(name: string, label: string, errors: Errors, control: (attributes: Html) => Html, hint = "") {
-  const described = [hint && `f-${name}-hint`, errors[name] && `f-${name}-error`].filter(Boolean).join(" ");
-  const attributes = html`id="f-${name}" name="${name}"${described && html` aria-describedby="${described}"`}${errors[name] && html` aria-invalid="true"`}`;
-  return html`<div class="field"><label for="f-${name}">${label}</label>${hint && html`<small id="f-${name}-hint">${hint}</small>`}${control(attributes)}${errors[name] && html`<span class="error" id="f-${name}-error">${errors[name]}</span>`}</div>`;
-}
-const input = (name: string, label: string, value: unknown, errors: Errors, { type = "text", hint = "", max = 200 } = {}) =>
-  field(name, label, errors, (a) => html`<input type="${type}" ${a} value="${value}"${["text", "email"].includes(type) && html` maxlength="${max}"`}>`, hint);
-const area = (name: string, label: string, value: unknown, errors: Errors, hint = "", max = 4000) => field(name, label, errors, (a) => html`<textarea rows="4" maxlength="${max}" ${a}>\n${value}</textarea>`, hint);
-const select = (name: string, label: string, value: unknown, options: [string | number, string][], errors: Errors, hint = "") =>
-  field(name, label, errors, (a) => html`<select ${a}>${options.map(([id, text]) => html`<option value="${id}"${String(id) === String(value ?? "") && html` selected`}>${text}</option>`)}</select>`, hint);
-const tick = (name: string, label: string, on: boolean) => html`<div class="tick"><input type="checkbox" id="f-${name}" name="${name}" value="yes"${on && html` checked`}><label for="f-${name}">${label}</label></div>`;
 const people = (store: Store, chosen: number | null, none: string): [string | number, string][] => [["", none], ...store.people().filter((p) => p.active || p.id === chosen).map((p): [number, string] => [p.id, p.active ? p.name : `${p.name} (no longer active)`])];
 
-const query = (values: Record<string, string | number | undefined>) => {
-  const text = new URLSearchParams(Object.entries(values).flatMap(([k, v]) => (v ? [[k, String(v)]] : []))).toString();
-  return text ? `?${text}` : "";
-};
-const pages = (page: number, total: number, size: number, link: (page: number) => string) =>
-  total > size && html`<nav class="pages" aria-label="Pages">${page > 1 && html`<a href="${link(page - 1)}">Newer</a>`}<span>Page ${page} of ${Math.ceil(total / size)}</span>${page * size < total && html`<a href="${link(page + 1)}">Older</a>`}</nav>`;
 
 function enquiryList(store: Store, person: Person, filters: Filters, notice: string) {
   const { rows, total, page } = store.list(person, filters);
@@ -124,12 +89,14 @@ ${chosen && tick("active", "Can sign in", v.active === "yes")}<button>Save perso
 
 function settingsPage(store: Store, person: Person, notice: string, errors: Errors = {}, form?: Form) {
   const s = store.settings();
-  const v: Form = form ?? { emailOn: s.emailOn ? "yes" : "", emailFrom: s.emailFrom, notifyEmails: s.notifyEmails, acknowledgement: s.acknowledgement };
+  const v: Form = form ?? { emailOn: s.emailOn ? "yes" : "", emailFrom: s.emailFrom, notifyEmails: s.notifyEmails, acknowledgement: s.acknowledgement, deployHook: "" };
   return layout(person, "Settings", html`<section class="narrow" aria-labelledby="email"><h2 id="email">Email</h2><p>Turn this on only after the domain is set up under Email Sending in Cloudflare. Enquiries are saved here either way.</p>${errorList(errors)}<form method="post" action="/settings">
 ${tick("emailOn", "Send emails about new enquiries", v.emailOn === "yes")}
 ${input("emailFrom", "Send from", v.emailFrom, errors, { type: "email", hint: "An address on the domain set up in Cloudflare" })}
 ${area("notifyEmails", "Notify when no rule fits", v.notifyEmails, errors, "One or more addresses, separated by commas. The email holds the reference, never customer details", 1000)}
 ${area("acknowledgement", "Reply sent to the customer", v.acknowledgement, errors, "Leave empty to send none. {name} and {reference} are filled in. Do not promise a reply time", 2000)}
+<h2>Website updates</h2><p>A deploy hook lets the admin rebuild the website after something is published. Create one in Cloudflare for the main branch, under the website’s Settings, Builds. Treat the link like a password.</p>
+${input("deployHook", "Cloudflare deploy hook", v.deployHook, errors, { hint: s.deployHook ? "One is saved. Paste a new link only to replace it" : "Not set yet", max: 500 })}
 <button>Save settings</button></form></section>`, "/settings", notice);
 }
 
@@ -140,10 +107,13 @@ function activityPage(store: Store, person: Person, page: number) {
 ${pages(log.page, log.total, log.size, (n) => `/activity?page=${n}`)}`, "/activity");
 }
 
-const notices: Record<string, string> = { saved: "Saved.", note: "Note added.", deleted: "Deleted." };
+const notices: Record<string, string> = {
+  saved: "Saved.", draft: "Draft saved. The website has not changed.", sent: "Sent for approval.", published: "Published.", discarded: "Draft discarded.", restored: "The earlier version is now a draft. Publish it to bring it back.",
+  note: "Note added.", deleted: "Deleted.",
+};
 
 /** Answers one admin request. The caller has already confirmed the email address and that a change came from the admin itself. */
-export function adminPage(store: Store, request: AdminRequest, email: string, owners: string[]): AdminPage {
+export function adminPage(store: Store, content: Content, request: AdminRequest, email: string, owners: string[]): AdminPage {
   const person = store.signIn(email, owners);
   if (!person) return { status: 403, body: layout(null, "No access yet", html`<p>You are signed in as ${email}, but this address has no role here. Ask an owner to add you under People.</p><p><a href="/cdn-cgi/access/logout">Sign out</a></p>`) };
 
@@ -159,6 +129,9 @@ export function adminPage(store: Store, request: AdminRequest, email: string, ow
   const answer = (errors: Errors, done: string, again: () => string): AdminPage => (Object.keys(errors).length ? { status: 422, body: again() } : go(done));
 
   const filters: Filters = { q: params.get("q")?.trim() || undefined, status: params.get("status") || undefined, type: params.get("type") || undefined, follow: params.get("follow") || undefined, page: Number(params.get("page")) || 1 };
+  if (section === "content" && writes(person)) return contentPage(store, content, person, { action: id, second: action, params, post, form, file: request.file, notice }) ?? missing;
+  // Someone who only writes content has no enquiries to see.
+  if (!section && !post && !leads(person) && writes(person)) return go("/content");
   if (!section && !post) return { status: 200, body: enquiryList(store, person, filters, notice) };
   if (section === "export" && post && leads(person)) return { status: 200, body: store.exportCsv(person, filters), download: `enquiries-${new Date(store.now()).toISOString().slice(0, 10)}.csv` };
 

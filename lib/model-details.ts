@@ -1,3 +1,7 @@
+import { models } from "./models.ts";
+import * as published from "./published.ts";
+import { read } from "./schema.ts";
+
 /** Copied from Hikvision’s own document for each exact model. Nothing is inferred from similar models. */
 export type Details = {
   summary: string;
@@ -8,7 +12,7 @@ export type Details = {
   datasheet: { title: string; date: string; url?: string };
 };
 
-export const modelDetails: Record<string, Details> = {
+const modelDetailsInCode: Record<string, Details> = {
   "ds-2cd23166g3-i2uy": {
     summary: "A 16 MP outdoor turret camera with infrared light and person and vehicle classification. It suits wide scenes where you may need to zoom into the recording later.",
     features: ["Person and vehicle classification based on deep learning", "Low-light performance powered by DarkFighter", "130 dB wide dynamic range for scenes with strong back light", "Line crossing, intrusion, region entrance and region exiting detection", "Two built-in microphones on the -2U version only"],
@@ -140,3 +144,13 @@ export const modelDetails: Record<string, Details> = {
     datasheet: { title: "iDS-TCS907-HIR product page, from a screenshot", date: "22 December 2026" },
   },
 };
+const edited = models.flatMap((m) => {
+  const d = published.product[m.key];
+  if (!d?.summary || !m.slug) return [];
+  const details: Details = {
+    summary: d.summary, features: read.list(d.features), specs: read.specs(d.specs), uses: read.list(d.uses), ...(d.note && { note: d.note }),
+    datasheet: { title: `${d.model} datasheet`, date: d.datasheetDate, ...(d.datasheetUrl && { url: d.datasheetUrl }) },
+  };
+  return [[m.slug, details] as const];
+});
+export const modelDetails: Record<string, Details> = { ...modelDetailsInCode, ...Object.fromEntries(edited) };

@@ -5,5 +5,5 @@ import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incre
 export default {
   ...defineCloudflareConfig({ incrementalCache: staticAssetsIncrementalCache }),
   // `npm run build` runs OpenNext, so OpenNext must call Next.js directly.
-  buildCommand: "npx next build",
+  buildCommand: "node scripts/pull-content.mjs && npx next build",
 };

@@ -1,3 +1,6 @@
+import { contact as contactEdits } from "./published.ts";
+
+const edited = contactEdits.contact ?? {};
 const clean = (value: string | undefined) => value?.trim() || null;
 
 /** Business details come from the environment. Nothing here is guessed: a missing value stays null and shows as a placeholder. */
@@ -5,10 +8,10 @@ export const business = {
   name: "Haelsoft Security",
   parent: "Haelsoft Digital Limited",
   descriptor: "Security Engineering & Systems Integration",
-  phone: clean(process.env.NEXT_PUBLIC_PHONE),
-  whatsapp: clean(process.env.NEXT_PUBLIC_WHATSAPP),
-  email: clean(process.env.NEXT_PUBLIC_EMAIL),
-  coverage: clean(process.env.NEXT_PUBLIC_COVERAGE),
+  phone: edited.phone ?? clean(process.env.NEXT_PUBLIC_PHONE),
+  whatsapp: edited.whatsapp ?? clean(process.env.NEXT_PUBLIC_WHATSAPP),
+  email: edited.email ?? clean(process.env.NEXT_PUBLIC_EMAIL),
+  coverage: edited.coverage ?? clean(process.env.NEXT_PUBLIC_COVERAGE),
 };
 
 export const siteUrl = clean(process.env.NEXT_PUBLIC_SITE_URL) ?? "http://localhost:3000";

@@ -1,6 +1,6 @@
 # Haelsoft Security website
 
-Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. It holds every public page. The enquiry system and its admin are in `server/`, and run in the same Cloudflare Worker. Page content still lives in code. A content editor for products and pages is not built yet.
+Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4. It holds every public page. The enquiry system and its admin are in `server/`, and run in the same Cloudflare Worker. The team edits products and page text in the admin.
 
 ## Run it
 
@@ -63,6 +63,16 @@ Email is off until an owner turns it on under Settings. First set up the domain 
 Cloudflare can restore the database to any point in the last 30 days. An owner or manager can also export enquiries as CSV.
 
 ## Content
+
+The text in `lib/` is the starting point. Edits made in the admin replace it, as follows:
+
+1. Someone edits a product, page or question. This saves a draft, and the website does not change.
+2. An approver or an owner compares the draft with the current text and publishes it. A product needs its exact model number, source and check date first.
+3. The admin starts a Cloudflare build through the deploy hook saved under Settings.
+4. `scripts/pull-content.mjs` fetches the published text and pictures from the live site and adds them to the build. If it cannot, the build stops and the live site stays as it is. `CONTENT_FROM=none` builds without the edits.
+
+`lib/schema.ts` lists every field the editor offers. The wording of the home, about and privacy pages is still in `components/`.
+
 
 - `lib/models.ts`: camera models, each with its source and review date
 - `lib/model-details.ts`: full specifications, copied from Hikvision's document for each exact model

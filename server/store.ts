@@ -1,13 +1,17 @@
 import { enquiryTypes, isEnquiryType, validate, type EnquiryType } from "../lib/enquiry.ts";
 
 /** Runs one statement and returns its rows. Cloudflare's SQLite provides it live, and node:sqlite in the tests. */
-export type Sql = <T = Record<string, unknown>>(query: string, ...values: (string | number | null)[]) => T[];
+type Value = string | number | null | ArrayBuffer;
+export type Sql = <T = Record<string, unknown>>(query: string, ...values: Value[]) => T[];
 
 export const roles = {
   owner: "Owner: everything, including people and settings",
   manager: "Enquiry manager: every enquiry, routing, export and the activity log",
   sales: "Sales: quote, survey and partner enquiries assigned to them",
   support: "Support: maintenance requests assigned to them",
+  editor: "Content editor: writes page text, questions and guides, and sends them for approval",
+  product: "Product manager: writes products and sends them for approval",
+  approver: "Approver: edits everything on the website and publishes it",
 } as const;
 export type Role = keyof typeof roles;
 
@@ -29,7 +33,7 @@ export type Enquiry = {
 export type Note = { id: number; text: string; author: string; created_at: string };
 export type Rule = { id: number; position: number; type: string; solution: string; location_contains: string; assign_to: number | null; notify_email: string; active: number };
 export type AuditEntry = { id: number; at: string; actor: string; action: string; subject: string; changes: string };
-export type Settings = { emailOn: boolean; emailFrom: string; notifyEmails: string; acknowledgement: string };
+export type Settings = { emailOn: boolean; emailFrom: string; notifyEmails: string; acknowledgement: string; deployHook: string };
 export type Filters = { q?: string; status?: string; type?: string; follow?: string; page?: number };
 type Errors = Record<string, string>;
 type Form = Record<string, string>;
@@ -54,6 +58,10 @@ const migrations = [
    CREATE TABLE rules (id INTEGER PRIMARY KEY, position INTEGER NOT NULL, type TEXT NOT NULL, solution TEXT NOT NULL, location_contains TEXT NOT NULL, assign_to INTEGER REFERENCES people(id), notify_email TEXT NOT NULL, active INTEGER NOT NULL);
    CREATE TABLE audit (id INTEGER PRIMARY KEY, at TEXT NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL, subject TEXT NOT NULL, changes TEXT NOT NULL);
    CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+  `CREATE TABLE documents (kind TEXT NOT NULL, key TEXT NOT NULL, draft TEXT, state TEXT NOT NULL DEFAULT '', published TEXT, version INTEGER NOT NULL DEFAULT 1, edited_by TEXT NOT NULL, edited_at TEXT NOT NULL, published_by TEXT, published_at TEXT, PRIMARY KEY (kind, key));
+   CREATE TABLE history (id INTEGER PRIMARY KEY, kind TEXT NOT NULL, key TEXT NOT NULL, doc TEXT NOT NULL, at TEXT NOT NULL, by TEXT NOT NULL);
+   CREATE INDEX history_document ON history(kind, key);
+   CREATE TABLE images (name TEXT PRIMARY KEY, type TEXT NOT NULL, data BLOB NOT NULL, added_by TEXT NOT NULL, added_at TEXT NOT NULL)`,
 ];
 
 // No 0, O, 1, I or L, so a reference can be read out over the phone.
@@ -96,7 +104,7 @@ export class Store {
     }
   }
 
-  private at = () => new Date(this.now()).toISOString();
+  at = () => new Date(this.now()).toISOString();
   private one<T>(query: string, ...values: (string | number | null)[]) {
     return this.sql<T>(query, ...values)[0] as T | undefined;
   }
@@ -115,13 +123,18 @@ export class Store {
     this.sql("INSERT INTO settings (name, value) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value", name, value);
   }
   settings(): Settings {
-    return { emailOn: this.setting("emailOn") === "yes", emailFrom: this.setting("emailFrom"), notifyEmails: this.setting("notifyEmails"), acknowledgement: this.setting("acknowledgement") };
+    return { emailOn: this.setting("emailOn") === "yes", emailFrom: this.setting("emailFrom"), notifyEmails: this.setting("notifyEmails"), acknowledgement: this.setting("acknowledgement"), deployHook: this.setting("deployHook") };
   }
   saveSettings(actor: Person, form: Form): Errors {
-    const next = { emailOn: form.emailOn === "yes" ? "yes" : "", emailFrom: clean(form.emailFrom), notifyEmails: emails(clean(form.notifyEmails, 1000)).join(", "), acknowledgement: clean(form.acknowledgement, 2000) };
+    const next = {
+      emailOn: form.emailOn === "yes" ? "yes" : "", emailFrom: clean(form.emailFrom), notifyEmails: emails(clean(form.notifyEmails, 1000)).join(", "), acknowledgement: clean(form.acknowledgement, 2000),
+      // The page never shows the saved link, so an empty box keeps it.
+      deployHook: clean(form.deployHook, 500) || this.setting("deployHook"),
+    };
     const errors: Errors = {};
     if (next.emailFrom && !isEmail(next.emailFrom)) errors.emailFrom = "Enter one email address";
     if (next.emailOn && !next.emailFrom) errors.emailFrom = "Enter the address that emails are sent from";
+    if (next.deployHook && !/^https:\/\/api\.cloudflare\.com\/[\w/.-]+$/.test(next.deployHook)) errors.deployHook = "This is not a Cloudflare deploy hook";
     if (!emails(next.notifyEmails).every(isEmail)) errors.notifyEmails = "Check these email addresses";
     if (Object.keys(errors).length) return errors;
     const changed = Object.entries(next).filter(([name, value]) => this.setting(name) !== value);
@@ -232,6 +245,7 @@ export class Store {
   /** Managers see every enquiry. Everyone else sees only what is assigned to them and belongs to their role. */
   private visible(person: Person): [string, (string | number)[]] {
     if (person.role === "owner" || person.role === "manager") return ["1 = 1", []];
+    if (person.role !== "sales" && person.role !== "support") return ["1 = 0", []];
     return [person.role === "support" ? "assigned_to = ? AND type = 'maintenance'" : "assigned_to = ? AND type <> 'maintenance'", [person.id]];
   }
 

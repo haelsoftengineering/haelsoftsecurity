@@ -1,9 +1,11 @@
 import type { IconName } from "@/components/icons";
 import type { EnquiryType } from "./enquiry.ts";
+import * as published from "./published.ts";
+import { familyNames } from "./schema.ts";
 
 export type SolutionId = "video" | "analytics" | "access" | "perimeter" | "intrusion" | "intercom" | "central";
 
-export const solutions: { id: SolutionId; icon: IconName; name: string; formOption: string; outcome: string; shows: string; uses: string; checks: string }[] = [
+const solutionsInCode: { id: SolutionId; icon: IconName; name: string; formOption: string; outcome: string; shows: string; uses: string; checks: string }[] = [
   {
     id: "video", icon: "camera", name: "Video surveillance", formOption: "CCTV",
     outcome: "See who came in, where they went and what happened, live or on record.",
@@ -55,6 +57,11 @@ export const solutions: { id: SolutionId; icon: IconName; name: string; formOpti
   },
 ];
 
+export const solutions = solutionsInCode.map((s) => {
+  const { outcome = s.outcome, uses = s.uses, checks = s.checks } = published.solution[s.id] ?? {};
+  return { ...s, outcome, uses, checks };
+});
+
 export type Range = { slug: string; name: string; category: string; summary: string; alt: string; official: string; background: string; position?: string; family: string };
 
 /** Ranges supplied by Haelsoft on 22 December 2026. They carry no specifications because these differ from model to model. */
@@ -91,7 +98,7 @@ export const ranges: Range[] = [
   },
 ];
 
-export const families: { name: string; short: string; icon: IconName; items: string }[] = [
+const familiesInCode: { name: string; short: string; icon: IconName; items: string }[] = [
   { name: "Video surveillance", short: "Video", icon: "camera", items: "Network cameras, PTZ, panoramic, thermal and special-application cameras" },
   { name: "Traffic and number plates", short: "Traffic", icon: "plate", items: "Checkpoint, traffic flow, incident detection and number plate cameras" },
   { name: "HD analog video", short: "HD analog", icon: "coax", items: "Analog camera families and compatible recorders" },
@@ -103,7 +110,10 @@ export const families: { name: string; short: string; icon: IconName; items: str
   { name: "Software and platforms", short: "Software", icon: "cloud", items: "Video and access management, by licence and deployment" },
 ];
 
-export const industries: { id: string; icon: IconName; name: string; customerType: string; challenge: string; plan: string; consider: string }[] = [
+const familySlug = (name: string) => Object.entries(familyNames).find(([, n]) => n === name)![0];
+export const families = familiesInCode.map((f) => ({ ...f, items: published.family[familySlug(f.name)]?.items ?? f.items }));
+
+const industriesInCode: { id: string; icon: IconName; name: string; customerType: string; challenge: string; plan: string; consider: string }[] = [
   { id: "estates", icon: "estate", name: "Residential estates", customerType: "Estate", challenge: "Many homes share one gate, one fence and one set of roads. Residents want visitors checked without queues.", plan: "Gate intercom and barrier, perimeter cameras, and views of shared roads", consider: "Who may see footage of shared areas, and how visitors are approved" },
   { id: "corporate", icon: "office", name: "Corporate offices", customerType: "Corporate", challenge: "Staff, visitors and contractors move through the same building with very different rights to enter.", plan: "Reception and floor access control, entrance cameras, and one view across branches", consider: "Integration with the existing network and with staff onboarding" },
   { id: "banking", icon: "bank", name: "Banking", customerType: "Corporate", challenge: "Branches need clear identification at entrances, counters and cash areas, with footage that can be found quickly.", plan: "Identification-grade entrance views, restricted doors, intrusion alarm and central monitoring", consider: "Retention rules, segregated networks and restricted access to recordings" },
@@ -118,6 +128,11 @@ export const industries: { id: string; icon: IconName; name: string; customerTyp
   { id: "infrastructure", icon: "pylon", name: "Critical infrastructure", customerType: "Government", challenge: "Power, water and telecom sites are often unstaffed, yet cannot be left unwatched.", plan: "Perimeter detection, remote video and controlled entry for maintenance crews", consider: "Backup power, network resilience and response procedures" },
 ];
 
+export const industries = industriesInCode.map((i) => {
+  const { challenge = i.challenge, planShort: plan = i.plan, consider = i.consider } = published.industry[i.id] ?? {};
+  return { ...i, challenge, plan, consider };
+});
+
 export const stages = [
   { name: "Discover", text: "We listen to what you need to protect and who will use the system.", gives: "Written requirements" },
   { name: "Assess", text: "An engineer surveys the site: light, distance, power, network and entry points.", gives: "Site survey record" },
@@ -128,7 +143,7 @@ export const stages = [
   { name: "Maintain", text: "We clean, check and update the system, and plan expansions.", gives: "Service reports" },
 ];
 
-export const faqs = [
+const faqsInCode = [
   { q: "How do I choose the right camera?", a: "Start with the job, not the model. A camera that shows whether someone is present is different from one that must show a face or a number plate. Distance, light and mounting height decide the rest, which is why we assess the site before naming a model." },
   { q: "What happens during a site survey?", a: "An engineer walks the site with you, notes entry points, lighting, power and network, and asks how the system will be used. The findings become the coverage plan and the bill of quantities." },
   { q: "Should I choose IP or HD analog cameras?", a: "IP cameras send video over a data network and suit new or growing systems. HD analog can reuse existing coaxial cable, which can make sense for an upgrade. The state of your cabling usually decides it." },
@@ -136,6 +151,12 @@ export const faqs = [
   { q: "What happens to recording when the power goes out?", a: "Cameras, switches and recorders all need backup power to keep recording. We size a UPS or other backup during design, and include surge protection." },
   { q: "How do I get a price?", a: "Send a quote request with as much as you know. We confirm models, availability and warranty terms in a written quotation, because these depend on the supply channel at the time." },
   { q: "Are you an authorised Hikvision partner?", a: "Haelsoft Security is an independent business that specialises in Hikvision products and solutions. We do not claim any formal partner, distributor or reseller status." },
+];
+
+/** Each question keeps its number, because solutions refer to it. New ones go at the end. */
+export const faqs = [
+  ...faqsInCode.map((f, i) => ({ ...f, ...published.faq[`q${i + 1}`], key: `q${i + 1}` })),
+  ...Object.entries(published.faq).filter(([key]) => !/^q\d+$/.test(key)).map(([key, { q, a }]) => ({ q, a, key })),
 ];
 
 export const outcomes: { icon: IconName; text: string }[] = [

@@ -1,7 +1,8 @@
 import { families, industries, solutions } from "./content.ts";
-import { familyDetails, familySlugs, guides, industryDetails, services, solutionDetails } from "./details.ts";
+import { approvedGuides, familyDetails, familySlugs, guides, industryDetails, services, solutionDetails } from "./details.ts";
 import { modelDetails } from "./model-details.ts";
 import { models, type Model } from "./models.ts";
+import * as published from "./published.ts";
 
 /** A draft page stays open to visitors but out of search results, the sitemap and llms.txt. */
 export type Route = { path: string; title: string; description: string; draft?: true };
@@ -35,7 +36,7 @@ const serviceTitles: Record<string, string> = {
 };
 
 /** Every page of the site. Metadata, the sitemap and the review copy all read from this list. */
-export const routes: Route[] = [
+const routesInCode: Route[] = [
   { path: "/", title: "Hikvision CCTV Supplier in Nigeria | Haelsoft Security", description: "Haelsoft Security supplies and installs Hikvision CCTV, access control and intercom systems for homes, businesses and resellers across Nigeria." },
   { path: "/about", title: "About our Hikvision supply and installation team", description: "Haelsoft Security, part of Haelsoft Digital Limited, supplies and installs Hikvision security systems for homes, businesses and resellers across Nigeria." },
   { path: "/products", title: "Hikvision products in Nigeria", description: "Browse Hikvision cameras, access control and intercom products supplied across Nigeria, compare datasheet facts and request a quotation." },
@@ -49,10 +50,15 @@ export const routes: Route[] = [
   ...services.map((s) => ({ path: `/services/${s.slug}`, title: serviceTitles[s.slug] ?? `${s.name} for security systems in Nigeria`, description: `${s.summary} Available across Nigeria from Haelsoft Security.` })),
   { path: "/projects", title: "Projects", description: "What a Haelsoft Security case study includes, and why we publish only with the client’s written permission.", draft: true },
   { path: "/resources", title: "CCTV guides, datasheets and storage calculator", description: "Hikvision datasheets, a CCTV storage calculator, planning guides and answers to common questions from Haelsoft Security in Nigeria." },
-  ...guides.map((g) => ({ path: `/resources/${g.slug}`, title: g.title, description: g.summary, draft: true as const })),
+  ...guides.map((g) => ({ path: `/resources/${g.slug}`, title: g.title, description: g.summary, ...(!approvedGuides.has(g.slug) && { draft: true as const }) })),
   { path: "/contact", title: "Contact a Hikvision supplier in Nigeria", description: "Call, WhatsApp or email Haelsoft Security for a Hikvision quotation, a site survey, maintenance or a reseller enquiry, anywhere in Nigeria." },
   { path: "/privacy", title: "Privacy", description: "What this website collects when you send an enquiry, and why.", draft: true },
 ];
+
+export const routes = routesInCode.map((r): Route => {
+  const edit = published.page[r.path];
+  return edit ? { path: r.path, title: edit.title, description: edit.description, ...(edit.draft && { draft: true }) } : r;
+});
 
 export const listedRoutes = routes.filter((r) => !r.draft);
 export const routeFor = (path: string) => routes.find((r) => r.path === path);

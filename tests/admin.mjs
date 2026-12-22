@@ -3,7 +3,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { SignJWT, exportJWK, generateKeyPair } from "jose";
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -133,8 +133,42 @@ try {
     const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export these as CSV" }).click()]);
     assert.match(file.suggestedFilename(), /^enquiries-.*\.csv$/);
   });
+  await check("a product goes from draft to the website's build, with its picture", async () => {
+    await page.goto(`${base}/content/product/new`);
+    const fill = { "Exact model number": "DS-TEST(1)/X", Name: "Test Camera", "Technology": "ColorVu", "Main use": "Perimeter", "Source document": "test.pdf", "Checked against the source on": "2026-12-01", "Summary (optional)": "A test camera.", "Date on the datasheet (optional)": "1 December 2026", "Features (optional)": "One feature", "Where it fits (optional)": "Shops", "Specifications (optional)": "# Picture\nLens | 2.8 mm" };
+    for (const [label, value] of Object.entries(fill)) await page.getByLabel(label, { exact: true }).fill(value);
+    await page.getByLabel("Product family").selectOption("video-surveillance");
+    await page.getByLabel("Shape or type").selectOption("Bullet");
+    await page.getByLabel("Or upload a new one").setInputFiles("public/images/social.jpg");
+    await shot("editor");
+    await press("Save draft");
+    assert.match(await page.getByRole("status").innerText(), /Draft saved/);
+    assert.ok(await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)), "a picture is broken");
+    await shot("review");
+    assert.deepEqual((await (await fetch(`${site}/api/content`)).json()).content, {});
+    await press("Publish");
+    assert.match(await page.getByRole("status").innerText(), /Published/);
+    await shot("website");
+    const { content, images } = await (await fetch(`${site}/api/content`)).json();
+    assert.equal(content.product["ds-test1-x"].title, "Test Camera");
+    assert.equal(images.length, 1);
+    const saved = readFileSync("lib/published.ts");
+    const picture = `public/images/model-${images[0]}.webp`;
+    try {
+      // The build runs these two steps on Cloudflare.
+      execFileSync(process.execPath, ["scripts/pull-content.mjs"], { env: { ...process.env, CONTENT_FROM: site } });
+      const routes = execFileSync(process.execPath, ["-e", "import('./lib/routes.ts').then((m) => console.log(JSON.stringify(m.routes)))"], { stdio: ["ignore", "pipe", "ignore"] });
+      assert.ok(JSON.parse(routes).some((r) => r.path === "/products/video-surveillance/ds-test1-x"));
+      assert.ok(readFileSync(picture).length > 1000);
+    } finally {
+      if (!process.env.KEEP_CONTENT) {
+        writeFileSync("lib/published.ts", saved);
+        rmSync(picture, { force: true });
+      }
+    }
+  });
   await check("every admin page is accessible and fits a phone", async () => {
-    for (const path of ["/", `/enquiries/${reference}`, "/routing", "/people", "/settings", "/activity", "/missing"]) {
+    for (const path of ["/", `/enquiries/${reference}`, "/routing", "/people", "/settings", "/activity", "/content", "/content/product", "/content/product/new", "/content/page/edit?key=/", "/content/guide/edit?key=plan-storage", "/content/contact/edit?key=contact", "/missing"]) {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(base + path);
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();

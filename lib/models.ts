@@ -1,6 +1,8 @@
 import type { FamilySlug } from "./details.ts";
+import * as published from "./published.ts";
+import { read, slugify, type Doc, type shapes } from "./schema.ts";
 
-export type Shape = "Bullet" | "Turret" | "Dome" | "Pan and tilt" | "Checkpoint camera" | "Number plate camera" | "Traffic flow camera" | "Incident detection camera" | "Container number camera" | "Axle counting camera" | "Mobile system";
+export type Shape = (typeof shapes)[number];
 
 export type Model = {
   image: string;
@@ -19,13 +21,15 @@ export type Model = {
   use: string;
   /** Set once the exact model is known. Models without one have no page of their own. */
   slug?: string;
+  /** Never changes, so the admin can always find the product. */
+  key: string;
 };
 
 const listing = "Hikvision Africa product list, screenshot supplied 22 December 2026";
 const pictures = "Product picture and name supplied 22 December 2026";
 const reviewed = "2026-12-22";
 
-export const models: Model[] = [
+const modelsInCode: Omit<Model, "key">[] = [
   {
     family: "video-surveillance", megapixels: 16, technology: "AcuSense", use: "General coverage", slug: "ds-2cd23166g3-i2uy",
     image: "2cd23166", title: "16MP AcuSense Powered by DarkFighter Fixed Turret", shape: "Turret", model: "DS-2CD23166G3-I(2U)Y",
@@ -195,5 +199,15 @@ export const models: Model[] = [
     source: pictures, reviewed,
   },
 ];
+/** A product keeps its key for life. Its page address comes from the model number the first time it is published with one. */
+const modelFrom = (key: string, d: Doc, before?: Model): Model => ({
+  image: d.image, title: d.title, shape: d.shape as Shape, model: d.model, facts: read.list(d.facts), source: d.source, reviewed: d.reviewed, family: d.family as FamilySlug,
+  technology: d.technology, use: d.use, slug: before?.slug ?? slugify(d.model), key, ...(d.megapixels && { megapixels: Number(d.megapixels) }),
+});
+const known = modelsInCode.map((m) => ({ ...m, key: m.slug ?? m.image }));
+export const models: Model[] = [
+  ...known.map((m) => (published.product[m.key] ? modelFrom(m.key, published.product[m.key], m) : m)),
+  ...Object.entries(published.product).filter(([key]) => !known.some((m) => m.key === key)).map(([key, d]) => modelFrom(key, d)),
+].filter((m) => !published.product[m.key]?.hidden);
 
 export const modelBySlug = (slug: string) => models.find((m) => m.slug === slug);

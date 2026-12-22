@@ -1,5 +1,10 @@
 import { DurableObject } from "cloudflare:workers";
-import { adminPage } from "./admin.ts";
+// The build writes this file. It holds the public settings from .env.production.
+// @ts-ignore
+import { production } from "../.open-next/cloudflare/next-env.mjs";
+import { currentDocuments } from "../lib/documents.ts";
+import { adminPage, type AdminRequest } from "./admin.ts";
+import { Content } from "./content.ts";
 import { enquiryTypes } from "../lib/enquiry.ts";
 import { Store, type Enquiry, type Sql } from "./store.ts";
 
@@ -12,11 +17,13 @@ export type OfficeEnv = {
 /** The one database behind the enquiry form and the admin. All its work happens in one place, so two people can never save over each other. */
 export class Office extends DurableObject<OfficeEnv> {
   private store: Store;
+  private content: Content;
 
   constructor(ctx: DurableObject["ctx"], env: OfficeEnv) {
     super(ctx, env);
     const sql = ((query, ...values) => this.ctx.storage.sql.exec(query, ...values).toArray()) as Sql;
     this.store = this.ctx.storage.transactionSync(() => new Store(sql));
+    this.content = new Content(this.store, currentDocuments(production));
   }
 
   /** Called by the website's own server only. It is not reachable from the internet. */
@@ -32,15 +39,44 @@ export class Office extends DurableObject<OfficeEnv> {
   }
 
   /** Answers an admin request from someone whom Cloudflare Access has already identified. */
-  async admin(request: { method: string; url: string; form: [string, string][] }, email: string) {
+  async admin(request: AdminRequest, email: string) {
     const owners = (this.env.OWNER_EMAILS ?? "").toLowerCase().split(/[\s,]+/).filter(Boolean);
-    const page = this.ctx.storage.transactionSync(() => adminPage(this.store, request, email, owners));
+    const page = this.ctx.storage.transactionSync(() => adminPage(this.store, this.content, request, email, owners));
     if (request.method === "POST" && this.store.waiting().length) await this.wake(1_000);
+    // A short wait, so several changes published together need only one build.
+    if (request.method === "POST" && this.buildDue()) await this.wake(30_000);
     return page;
+  }
+
+  /** What the website's build needs. It holds published text only. */
+  published() {
+    return this.content.snapshot();
+  }
+  publishedImage(name: string) {
+    return this.content.publicImage(name) ?? null;
+  }
+
+  private buildDue() {
+    return this.store.setting("buildNeeded") === "yes" && Boolean(this.store.setting("deployHook"));
+  }
+  /** Asks Cloudflare to build the website again. */
+  private async build() {
+    try {
+      const answer = await fetch(this.store.setting("deployHook"), { method: "POST", redirect: "error" });
+      if (!answer.ok) throw new Error(`Cloudflare answered ${answer.status}`);
+      this.store.set("buildNeeded", "");
+      this.store.record("system", "website build started", "Website");
+      return true;
+    } catch (error) {
+      // The message could repeat the link, which is a secret, so only its kind is logged.
+      console.error("The build could not be started:", error instanceof Error ? error.name : "unknown error");
+      return false;
+    }
   }
 
   /** Sends waiting emails. It runs apart from the visitor's request, so slow email never delays them, and tries again later if one fails. */
   async alarm() {
+    if (this.buildDue() && !(await this.build())) await this.wake(300_000);
     const forgotten = this.store.forgetVisitors();
     const { emailFrom, acknowledgement } = this.store.settings();
     const send = (to: string | string[], subject: string, text: string) => {
