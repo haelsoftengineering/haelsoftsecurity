@@ -36,6 +36,8 @@ const listing = "Hikvision Africa product list, screenshot supplied 22 December 
 const pictures = "Product picture and name supplied 22 December 2026";
 const reviewed = "2026-12-22";
 
+export const isCamera = (m: Pick<Model, "family">) => ["video-surveillance", "traffic", "hd-analog"].includes(m.family);
+
 export const models: Model[] = [
   {
     family: "video-surveillance", megapixels: 16, technology: "AcuSense", use: "General coverage", slug: "ds-2cd23166g3-i2uy",
@@ -205,13 +207,13 @@ export const models: Model[] = [
     facts: [],
     source: pictures, reviewed,
   },
-  // Products with a picture come first.
-  ...dahuaModels.filter((m) => m.image),
+  // Products with a picture come first, cameras before the rest.
+  ...dahuaModels.filter((m) => m.image && isCamera(m)),
+  ...dahuaModels.filter((m) => m.image && !isCamera(m)),
   ...dahuaModels.filter((m) => !m.image),
 ];
 
 export const brandOf = (m: Pick<Model, "brand">): Brand => m.brand ?? "Hikvision";
-export const isCamera = (m: Pick<Model, "family">) => ["video-surveillance", "traffic", "hd-analog"].includes(m.family);
 
 /** What the product is, as written in the middle of a sentence. */
 export const kindOf = (m: Pick<Model, "shape">) => {

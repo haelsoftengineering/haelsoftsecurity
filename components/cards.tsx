@@ -6,9 +6,9 @@ import { modelPath } from "@/lib/routes";
 import { NoPicture } from "./no-picture";
 import { Arrow, EnquireLink, Pending } from "./ui";
 
-export function ModelCard({ model: m }: { model: Model }) {
+export function ModelCard({ model: m, hidden }: { model: Model; hidden?: boolean }) {
   return (
-    <li className="model-card">
+    <li className="model-card" hidden={hidden}>
       <span className="maker">{m.label ?? brandOf(m)}</span>
       {m.image ? <img src={asset(`/images/model-${m.image}.webp`)} width={600} height={450} loading="lazy" decoding="async" alt={altOf(m)} /> : <NoPicture model={m} />}
       <p className="category">{m.shape}</p>

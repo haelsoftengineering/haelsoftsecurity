@@ -68,7 +68,7 @@ await check("a page fills in its own enquiry", async () => {
 });
 await check("product search and filters find the right models", async () => {
   const p = await open(1280, 900, "/products");
-  const count = () => p.locator(".model-card").count();
+  const count = async () => Number((await p.innerText(".finder-count [role=status]")).match(/(\d+) models?$/)[1]);
   await p.fill("#finder-query", "ds2cd1023"); assert.equal(await count(), 2);
   await p.click('text="Clear search and filters"'); assert.equal(await count(), 81);
   await p.selectOption("#finder-brand", "Dahua"); assert.equal(await count(), 52);
@@ -78,6 +78,16 @@ await check("product search and filters find the right models", async () => {
   await p.selectOption("#finder-use", "Perimeter"); await p.selectOption("#finder-resolution", "8 MP"); assert.equal(await count(), 2);
   await p.fill("#finder-query", "nothing like this"); assert.equal(await count(), 0);
   await p.waitForSelector('text="No listed model matches"');
+  await p.close();
+});
+await check("long lists open 12 at a time, and brand pages by family", async () => {
+  const p = await open(1280, 900, "/products/dahua");
+  const visible = () => p.locator(".model-card:visible").count();
+  assert.equal(await visible(), 12);
+  await p.click('text="Show 12 more"'); assert.equal(await visible(), 24);
+  await p.click('.finder .chips >> text=Access'); assert.equal(await visible(), 3);
+  assert.equal(await p.locator(".more").count(), 0);
+  await p.click('.finder .chips >> text=All'); assert.equal(await visible(), 12);
   await p.close();
 });
 await check("arrow keys move between solutions", async () => {
