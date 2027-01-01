@@ -24,7 +24,7 @@ cpSync("app/fonts/archivo.woff2", `${out}/archivo.woff2`);
 cpSync("public/images", `${out}/images`, { recursive: true });
 writeFileSync(`${out}/index.html`, `<!DOCTYPE html>
 <html lang="en-NG"><head><meta charset="utf-8"><title>Haelsoft Security website</title>
-<meta name="claude:search" content="Complete website of Haelsoft Security, a security systems integrator in Nigeria. Visitors explore seven security solutions on a 3D site model, search Hikvision camera models, read solution, industry and service pages, estimate CCTV storage and fill in an enquiry form. Red, black and white company website with a night-time architectural model.">
+<meta name="claude:search" content="Complete website of Haelsoft Security, a security systems integrator in Nigeria. Visitors explore seven security solutions on a 3D site model, search Hikvision and Dahua products, read solution, industry and service pages, estimate CCTV storage and fill in an enquiry form. Red, black and white company website with a night-time architectural model.">
 <meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="site.css"></head>
 <body id="top"><div id="root">${html}</div><script src="app.js"></script></body></html>`);
 console.log("Review copy written to preview/");
