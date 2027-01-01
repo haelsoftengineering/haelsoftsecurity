@@ -1,14 +1,17 @@
 // Builds ./preview: a self-contained review copy of the whole website, from the same components as the real site.
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 import { build } from "esbuild";
 
 const out = "preview";
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
+// The same contact details as the live site, so the review copy never shows them as missing.
+const live = parseEnv(readFileSync(".env.production", "utf8"));
 const options = {
   bundle: true, jsx: "automatic", alias: { "@": process.cwd() }, logLevel: "warning",
-  define: { "process.env.NEXT_PUBLIC_PREVIEW": '"1"', "process.env.NODE_ENV": '"production"', ...Object.fromEntries(["PHONE", "WHATSAPP", "EMAIL", "COVERAGE", "SITE_URL", "ALLOW_INDEXING"].map((k) => [`process.env.NEXT_PUBLIC_${k}`, '""'])) },
+  define: { "process.env.NEXT_PUBLIC_PREVIEW": '"1"', "process.env.NODE_ENV": '"production"', ...Object.fromEntries(["PHONE", "WHATSAPP", "EMAIL", "COVERAGE"].map((k) => [`process.env.NEXT_PUBLIC_${k}`, JSON.stringify(live[`NEXT_PUBLIC_${k}`] ?? "")])), "process.env.NEXT_PUBLIC_SITE_URL": '""', "process.env.NEXT_PUBLIC_ALLOW_INDEXING": '""' },
 };
 const load = (contents, extra) => build({ ...options, stdin: { contents, resolveDir: process.cwd(), loader: "tsx" }, ...extra });
 

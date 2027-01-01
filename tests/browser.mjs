@@ -74,7 +74,7 @@ await check("every product page has its own call to action, and WhatsApp names t
   }
   await p.goto(address("/products/networking/dh-pfs3226-24et-240"), { waitUntil: "load" });
   const link = await p.getAttribute(".interested-panel .whatsapp", "href");
-  if (!preview) assert.match(decodeURIComponent(link), /wa\.me\/\d+\?text=.*Dahua 24-port PoE Switch.*DH-PFS3226-24ET-240/);
+  assert.match(decodeURIComponent(link), /wa\.me\/\d+\?text=.*Dahua 24-port PoE Switch.*DH-PFS3226-24ET-240/);
   await p.click('.interested-panel >> text="Request a quote"');
   assert.match(await p.inputValue("#f-product"), /DH-PFS3226-24ET-240/);
   await p.close();
