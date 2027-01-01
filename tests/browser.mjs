@@ -66,6 +66,19 @@ await check("a page fills in its own enquiry", async () => {
   assert.match(await p.inputValue("#f-description"), /availability/);
   await p.close();
 });
+await check("every product page has its own call to action, and WhatsApp names the product", async () => {
+  const p = await open(1280, 900);
+  for (const { path } of routes.filter((r) => /^\/products\/[^/]+\/./.test(r.path))) {
+    await p.goto(address(path), { waitUntil: "load" });
+    assert.equal(await p.locator(".interested-panel").count(), 1, path);
+  }
+  await p.goto(address("/products/networking/dh-pfs3226-24et-240"), { waitUntil: "load" });
+  const link = await p.getAttribute(".interested-panel .whatsapp", "href");
+  if (!preview) assert.match(decodeURIComponent(link), /wa\.me\/\d+\?text=.*Dahua 24-port PoE Switch.*DH-PFS3226-24ET-240/);
+  await p.click('.interested-panel >> text="Request a quote"');
+  assert.match(await p.inputValue("#f-product"), /DH-PFS3226-24ET-240/);
+  await p.close();
+});
 await check("product search and filters find the right models", async () => {
   const p = await open(1280, 900, "/products");
   const count = async () => Number((await p.innerText(".finder-count [role=status]")).match(/(\d+) models?$/)[1]);

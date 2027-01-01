@@ -3,6 +3,7 @@ import type { Range } from "@/lib/content";
 import { familyDetails } from "@/lib/details";
 import { altOf, brandOf, type Model } from "@/lib/models";
 import { modelPath } from "@/lib/routes";
+import { ContactAction } from "./contact";
 import { NoPicture } from "./no-picture";
 import { Arrow, EnquireLink, Pending } from "./ui";
 
@@ -19,6 +20,7 @@ export function ModelCard({ model: m, hidden }: { model: Model; hidden?: boolean
         <EnquireLink className="go" context={{ type: "quote", solution: familyDetails[m.family].solution, product: m.model ? `${m.title} (${m.model})` : m.title, source: `Model: ${m.model ?? m.title}` }}>
           Request a quote<span className="sr"> for {m.title}</span>
         </EnquireLink>
+        <ContactAction channel="whatsapp" className="go whatsapp-link" source={`Model: ${m.model ?? m.title}`} product={`${brandOf(m)} ${m.title}${m.model ? ` (${m.model})` : ""}`}>WhatsApp<span className="sr"> about {m.title}</span></ContactAction>
       </div>
     </li>
   );

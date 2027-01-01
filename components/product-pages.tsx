@@ -9,6 +9,7 @@ import { DatasheetLink } from "./datasheet-link";
 import { Ecosystem } from "./ecosystem";
 import { Finder } from "./finder";
 import { Icon } from "./icons";
+import { Interested } from "./interested";
 import { NoPicture } from "./no-picture";
 import { JsonLd, PageHero, Points, Section, Ticks } from "./page";
 import { Shell } from "./shell";
@@ -125,6 +126,7 @@ export function ModelPage({ model: m }: { model: Model }) {
               <div><h2>Where it fits</h2><Ticks items={d.uses} />{d.note && <p className="advice"><b>Check first.</b> {d.note}</p>}</div>
             </div>
           </section>
+          <Interested quote={quote} product={`${brand} ${name}`} />
           <Section title="Specification" tone="soft" text={`Copied from ${brand}’s document for this exact model. Other versions can differ.`}>
             <div className="spec-groups">
               {d.specs.map((g) => (
@@ -141,6 +143,8 @@ export function ModelPage({ model: m }: { model: Model }) {
           </Section>
         </>
       ) : (
+        <>
+        <Interested quote={quote} product={`${brand} ${name}`} />
         <Section title="Specification" tone="soft">
           <div className="notice">
             <Pending>Datasheet to be supplied</Pending>
@@ -148,6 +152,7 @@ export function ModelPage({ model: m }: { model: Model }) {
             <p className="small-note">Name and number from: {m.source}. Checked {longDate(m.reviewed)}.</p>
           </div>
         </Section>
+        </>
       )}
       {similar.length > 0 && (
         <Section title={m.use === "Perimeter" ? "Other perimeter models" : "Other models to consider"} text="Listed because they belong to the same group. We confirm compatibility for each system.">
