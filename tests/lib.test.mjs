@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import test from "node:test";
 import { enquiryTypes, validate } from "../lib/enquiry.ts";
 import { modelDetails } from "../lib/model-details.ts";
@@ -41,4 +42,7 @@ test("every product address is used once, and every specification belongs to a l
 });
 test("a product shows facts only when its specification is held", () => {
   for (const m of models.filter((m) => m.brand === "Dahua")) assert.equal(m.facts.length > 0, m.slug in modelDetails, m.model);
+});
+test("every product picture exists", () => {
+  for (const m of models.filter((m) => m.image)) assert.ok(existsSync(new URL(`../public/images/model-${m.image}.webp`, import.meta.url)), m.image);
 });

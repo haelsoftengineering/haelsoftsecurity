@@ -1,7 +1,7 @@
 import { dahuaModels } from "./dahua.ts";
 import type { FamilySlug } from "./details.ts";
 
-export type Shape = "Bullet" | "Turret" | "Dome" | "Pan and tilt" | "Checkpoint camera" | "Number plate camera" | "Traffic flow camera" | "Incident detection camera" | "Container number camera" | "Axle counting camera" | "Mobile system" | "Network recorder" | "PoE switch" | "Power supply" | "Cable";
+export type Shape = "Bullet" | "Turret" | "Dome" | "Pan and tilt" | "Checkpoint camera" | "Number plate camera" | "Traffic flow camera" | "Incident detection camera" | "Container number camera" | "Axle counting camera" | "Mobile system" | "Network recorder" | "PoE switch" | "Power supply" | "Cable" | "PTZ" | "Traffic camera" | "Video recorder" | "LED display" | "Face terminal" | "Attendance terminal" | "Intercom kit" | "Retail anti-theft" | "UPS";
 
 export type Brand = "Hikvision" | "Dahua";
 
@@ -25,6 +25,7 @@ export type Model = {
   family: FamilySlug;
   /** Left out when the supplied material does not say. */
   megapixels?: number;
+  /** Empty when the supplied material does not say. */
   technology: string;
   use: string;
   /** Set once the exact model is known. Models without one have no page of their own. */
@@ -204,7 +205,9 @@ export const models: Model[] = [
     facts: [],
     source: pictures, reviewed,
   },
-  ...dahuaModels,
+  // Products with a picture come first.
+  ...dahuaModels.filter((m) => m.image),
+  ...dahuaModels.filter((m) => !m.image),
 ];
 
 export const brandOf = (m: Pick<Model, "brand">): Brand => m.brand ?? "Hikvision";
@@ -212,8 +215,11 @@ export const isCamera = (m: Pick<Model, "family">) => ["video-surveillance", "tr
 
 /** What the product is, as written in the middle of a sentence. */
 export const kindOf = (m: Pick<Model, "shape">) => {
-  const kind = ["Bullet", "Turret", "Dome", "Pan and tilt"].includes(m.shape) ? `${m.shape} camera` : m.shape;
+  const kind = ["Bullet", "Turret", "Dome", "Pan and tilt", "PTZ"].includes(m.shape) ? `${m.shape} camera` : m.shape;
   return kind.replace(/^[A-Z](?=[a-z]+\b)/, (c) => c.toLowerCase());
 };
+
+/** Text for the picture of a product. */
+export const altOf = (m: Pick<Model, "brand" | "title" | "family">) => `${brandOf(m)} ${m.title}${isCamera(m) && !/camera/i.test(m.title) ? " camera" : ""}`;
 
 export const modelBySlug = (slug: string) => models.find((m) => m.slug === slug);

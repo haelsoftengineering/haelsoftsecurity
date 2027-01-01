@@ -3,7 +3,7 @@ import type { Model } from "./models.ts";
 
 /**
  * Dahua products. Names and model numbers come from a product list the owner supplied as screenshots on 1 January 2027.
- * Facts are added only where Dahua's own document for the exact model was found. Pictures are still to be supplied.
+ * Facts are added only where Dahua's own document for the exact model was found. Pictures were cut from the same screenshots, with the owner's go-ahead. A product shown without one there has none here.
  */
 const listing = "product list supplied 1 January 2027";
 const common = { brand: "Dahua", image: null, source: listing, reviewed: "2027-01-01" } as const;
@@ -29,7 +29,7 @@ export const dahuaModels: Model[] = [
   },
   {
     ...common, family: "hd-analog", megapixels: 2, technology: "Infrared", use: "General coverage", slug: "dh-hac-b5e20p",
-    title: "2 MP Outdoor HDCVI Bullet, ECO Series", shape: "Bullet", model: "DH-HAC-B5E20P", facts: [],
+    title: "2 MP Outdoor HDCVI Bullet, ECO Series", shape: "Bullet", model: "DH-HAC-B5E20P", image: "dahua-b5e20p", facts: [],
   },
   {
     // Dahua lists the S4 version of this camera as discontinued. The version supplied is not known, so the page does not say so.
@@ -52,48 +52,73 @@ export const dahuaModels: Model[] = [
   },
   {
     ...common, family: "networking", technology: "PoE", use: "Connecting cameras", slug: "dh-pfs3218-16et-135",
-    title: "16-port PoE Switch with 2 Uplink Ports", shape: "PoE switch", model: "DH-PFS3218-16ET-135",
+    title: "16-port PoE Switch with 2 Uplink Ports", shape: "PoE switch", model: "DH-PFS3218-16ET-135", image: "dahua-pfs3218",
     facts: ["16 PoE ports at 100 Mbps", "2 gigabit uplink ports", "135 W PoE in total, unmanaged"],
   },
   {
     ...common, family: "networking", technology: "PoE", use: "Connecting cameras", slug: "dh-pfs3226-24et-240",
-    title: "24-port PoE Switch with 2 Uplink Ports", shape: "PoE switch", model: "DH-PFS3226-24ET-240",
+    title: "24-port PoE Switch with 2 Uplink Ports", shape: "PoE switch", model: "DH-PFS3226-24ET-240", image: "dahua-pfs3226",
     facts: ["24 PoE ports at 100 Mbps", "2 gigabit uplinks, copper or SFP", "240 W PoE in total, unmanaged"],
   },
   {
     ...common, family: "networking", technology: "12 V DC", use: "Powering cameras", slug: "dh-pfm344d-4ch-bs",
-    title: "4-channel Switching Power Supply", shape: "Power supply", model: "DH-PFM344D-4CH-BS",
+    title: "4-channel Switching Power Supply", shape: "Power supply", model: "DH-PFM344D-4CH-BS", image: "dahua-pfm344d-4ch",
     facts: ["12 V, 13.5 V or 15 V DC output", "Up to 12 W per channel, 30 W in total", "Overcurrent and short-circuit protection"],
   },
   {
     ...common, family: "networking", technology: "12 V DC", use: "Powering cameras", slug: "dh-pfm344d-8ch-bs",
-    title: "8-channel Switching Power Supply", shape: "Power supply", model: "DH-PFM344D-8CH-BS", facts: [],
+    title: "8-channel Switching Power Supply", shape: "Power supply", model: "DH-PFM344D-8CH-BS", image: "dahua-pfm344d-8ch", facts: [],
   },
   {
     ...common, family: "networking", technology: "12 V DC", use: "Powering cameras", slug: "dh-pfm344d-20ch-bs",
-    title: "20-channel Switching Power Supply", shape: "Power supply", model: "DH-PFM344D-20CH-BS", facts: [],
+    title: "20-channel Switching Power Supply", shape: "Power supply", model: "DH-PFM344D-20CH-BS", image: "dahua-pfm344d-20ch", facts: [],
   },
   {
     ...common, family: "networking", technology: "Cat6", use: "Cabling", slug: "dh-pfm920i-6un-cn",
-    title: "UTP Cat6 Network Cable, 305 m", shape: "Cable", model: "DH-PFM920I-6UN-CN",
+    title: "UTP Cat6 Network Cable, 305 m", shape: "Cable", model: "DH-PFM920I-6UN-CN", image: "dahua-cat6",
     facts: ["305 m box", "99.95% oxygen-free copper", "ANSI/TIA-568-C.2"],
   },
   {
     ...common, family: "networking", technology: "RG59 with power", use: "Cabling", slug: "dh-pfm941l-rg59-20-300",
-    title: "RG59 Coaxial Cable with Power, 300 m", shape: "Cable", model: "DH-PFM941L-RG59/20-300", facts: [],
+    title: "RG59 Coaxial Cable with Power, 300 m", shape: "Cable", model: "DH-PFM941L-RG59/20-300", image: "dahua-rg59", facts: [],
   },
-];
-
-/** Product types on the same list that came without a model number. They are named here and get no card until the number is known. */
-export const dahuaTypes = [
-  { name: "Bullet and turret cameras", text: "Outdoor cameras with warm light, infrared or both. Some add red and blue warning lights." },
-  { name: "PTZ and solar cameras", text: "Cameras that pan, tilt and zoom, and solar-powered units for places without mains power." },
-  { name: "Traffic cameras", text: "Cameras in protective housings for gates, junctions and roads." },
-  { name: "Recorders", text: "Compact recorders and 4, 8 and 16-channel PoE models, including units with alarm connections." },
-  { name: "Access and attendance", text: "Face recognition terminals, and a fingerprint and card terminal for staff attendance." },
-  { name: "Video intercom kits", text: "A door station and an indoor monitor, supplied as a set." },
-  { name: "Retail anti-theft", text: "Antennas for shop exits, with reusable security tags." },
-  { name: "Displays and backup power", text: "Indoor LED display cabinets, and UPS units that keep a system running in a power cut." },
+  // Listed without a model number. The card says so, and these have no page of their own until the number is known.
+  { ...common, family: "video-surveillance", technology: "Warm light", use: "General coverage", image: "dahua-turret-warm", title: "Turret with Two Warm Lights", shape: "Turret", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Warm light", use: "General coverage", image: "dahua-turret-wide", title: "Turret with Two Wide Lights", shape: "Turret", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Warm light", use: "General coverage", image: "dahua-turret-sensor", title: "Turret with Two Warm Lights and Centre Sensor", shape: "Turret", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Warm light", use: "General coverage", image: "dahua-turret-4led", title: "Turret with Four-light Strip", shape: "Turret", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Dual light", use: "General coverage", image: "dahua-turret-twin", title: "Turret with Two Lights", shape: "Turret", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Dual light", use: "General coverage", image: "dahua-turret-warm-white", title: "Turret with Warm and White Lights", shape: "Turret", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Warning light", use: "Perimeter", image: "dahua-turret-warning", title: "Turret with Red and Blue Warning Light", shape: "Turret", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Warm light", use: "General coverage", image: "dahua-bullet-warm", title: "Bullet with Two Warm Lights", shape: "Bullet", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Warm light", use: "General coverage", image: "dahua-bullet-dual-warm", title: "Large-window Bullet with Two Warm Lights", shape: "Bullet", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Warm light", use: "General coverage", image: "dahua-bullet-wide", title: "Compact Bullet with Two Wide Lights", shape: "Bullet", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Warm light", use: "General coverage", image: "dahua-bullet-3led", title: "Bullet with Three-light Strip", shape: "Bullet", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Dual light", use: "General coverage", image: "dahua-bullet-twin", title: "Bullet with Two Lights", shape: "Bullet", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Dual light", use: "General coverage", image: "dahua-bullet-warm-white", title: "Bullet with Warm and White Lights", shape: "Bullet", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "", use: "General coverage", image: "dahua-bullet-large", title: "Large-window Bullet", shape: "Bullet", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Warning light", use: "Perimeter", image: "dahua-bullet-warning", title: "Bullet with Red and Blue Warning Light", shape: "Bullet", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "", use: "General coverage", image: "dahua-ptz-wall", title: "PTZ Dome with Wall Mount", shape: "PTZ", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Dual light", use: "General coverage", image: "dahua-ptz-hybrid", title: "PTZ Dome with Infrared and Warm Lights", shape: "PTZ", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Solar", use: "Sites without mains power", image: "dahua-solar-ptz", title: "Solar PTZ with Warm Lights", shape: "PTZ", model: null, facts: [] },
+  { ...common, family: "video-surveillance", technology: "Solar", use: "Sites without mains power", image: "dahua-solar-dual", title: "Solar Dual-lens PTZ", shape: "PTZ", model: null, facts: [] },
+  { ...common, family: "traffic", technology: "Video", use: "Roads and gates", image: "dahua-traffic-3led", title: "Traffic Camera with Three-light Unit", shape: "Traffic camera", model: null, facts: [] },
+  { ...common, family: "traffic", technology: "Video", use: "Roads and gates", image: "dahua-traffic-4led", title: "Traffic Camera with Four Lights", shape: "Traffic camera", model: null, facts: [] },
+  { ...common, family: "traffic", technology: "Video", use: "Roads and gates", image: "dahua-traffic-8led", title: "Traffic Camera in Large Housing with Eight Lights", shape: "Traffic camera", model: null, facts: [] },
+  { ...common, family: "recording-storage", technology: "PoE recorder", use: "Recording", image: "dahua-nvr-4ch", title: "Compact 4-channel PoE Recorder", shape: "Network recorder", model: null, facts: [] },
+  { ...common, family: "recording-storage", technology: "PoE recorder", use: "Recording", image: "dahua-nvr-8ch", title: "Compact 8-channel PoE Recorder", shape: "Network recorder", model: null, facts: [] },
+  { ...common, family: "recording-storage", technology: "PoE recorder", use: "Recording", image: "dahua-nvr-16ch", title: "16-channel PoE Recorder with Alarm Connections", shape: "Network recorder", model: null, facts: [] },
+  { ...common, family: "recording-storage", technology: "", use: "Recording", image: "dahua-nvr-dual-lan", title: "Recorder with Two Network and Two HDMI Ports", shape: "Network recorder", model: null, facts: [] },
+  { ...common, family: "recording-storage", technology: "", use: "Recording", image: "dahua-recorder-compact", title: "Compact Video Recorder", shape: "Video recorder", model: null, facts: [] },
+  { ...common, family: "recording-storage", technology: "", use: "Recording", image: "dahua-recorder-long", title: "Desktop Video Recorder, Longer Case", shape: "Video recorder", model: null, facts: [] },
+  { ...common, family: "recording-storage", technology: "", use: "Control rooms", image: "dahua-led-display", title: "Indoor Fine-pitch LED Display Cabinet", shape: "LED display", model: null, facts: [] },
+  { ...common, family: "access-control", technology: "Face recognition", use: "Doors and gates", image: "dahua-face-terminal", title: "Face Recognition Terminal", shape: "Face terminal", model: null, facts: [] },
+  { ...common, family: "access-control", technology: "Face recognition", use: "Doors and gates", image: "dahua-face-light-bar", title: "Slim Face Recognition Terminal with Light Bar", shape: "Face terminal", model: null, facts: [] },
+  { ...common, family: "access-control", technology: "Fingerprint and card", use: "Staff attendance", image: "dahua-attendance", title: "Fingerprint and Card Attendance Terminal", shape: "Attendance terminal", model: null, facts: [] },
+  { ...common, family: "video-intercom", technology: "", use: "Homes and offices", image: "dahua-intercom-kit", title: "Video Intercom Kit: Door Station and Indoor Monitor", shape: "Intercom kit", model: null, facts: [] },
+  { ...common, family: "intrusion-alarm", technology: "", use: "Shop exits", image: "dahua-eas-antenna", title: "Anti-theft Antennas for Shop Exits, Pair", shape: "Retail anti-theft", model: null, facts: [] },
+  { ...common, family: "intrusion-alarm", technology: "", use: "Shop exits", image: "dahua-eas-tag", title: "Reusable Anti-theft Hard Tag with Pin", shape: "Retail anti-theft", model: null, facts: [] },
+  { ...common, family: "networking", technology: "Battery backup", use: "Backup power", image: "dahua-ups", title: "UPS for Recorders and Switches", shape: "UPS", model: null, facts: [] },
 ];
 
 export const dahuaDetails: Record<string, Details> = {

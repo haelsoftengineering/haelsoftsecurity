@@ -70,10 +70,10 @@ await check("product search and filters find the right models", async () => {
   const p = await open(1280, 900, "/products");
   const count = () => p.locator(".model-card").count();
   await p.fill("#finder-query", "ds2cd1023"); assert.equal(await count(), 2);
-  await p.click('text="Clear search and filters"'); assert.equal(await count(), 45);
-  await p.selectOption("#finder-brand", "Dahua"); assert.equal(await count(), 16);
+  await p.click('text="Clear search and filters"'); assert.equal(await count(), 81);
+  await p.selectOption("#finder-brand", "Dahua"); assert.equal(await count(), 52);
   await p.selectOption("#finder-brand", "");
-  await p.selectOption("#finder-family", "Traffic and number plates"); assert.equal(await count(), 18);
+  await p.selectOption("#finder-family", "Traffic and number plates"); assert.equal(await count(), 21);
   await p.selectOption("#finder-family", "Video surveillance");
   await p.selectOption("#finder-use", "Perimeter"); await p.selectOption("#finder-resolution", "8 MP"); assert.equal(await count(), 2);
   await p.fill("#finder-query", "nothing like this"); assert.equal(await count(), 0);
@@ -135,7 +135,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`), []);
   });
 }
-const kinds = ["/products", "/products/dahua", "/products/networking", "/products/networking/dh-pfs3226-24et-240", "/products/video-surveillance/ez-ipc-b1b40p", "/products/traffic", "/products/traffic/ids-tcm803-hi", "/products/access-control", "/products/video-surveillance/ids-2cd5387g2-v-xs", "/products/video-surveillance/ids-2cd7a86g2-p-izhsy", "/solutions", "/solutions/video-surveillance", "/industries/healthcare", "/services", "/services/maintenance", "/about", "/projects", "/resources", "/resources/plan-storage", "/contact", "/privacy"];
+const kinds = ["/products", "/products/dahua", "/products/networking", "/products/intrusion-alarm", "/products/networking/dh-pfs3226-24et-240", "/products/video-surveillance/ez-ipc-b1b40p", "/products/traffic", "/products/traffic/ids-tcm803-hi", "/products/access-control", "/products/video-surveillance/ids-2cd5387g2-v-xs", "/products/video-surveillance/ids-2cd7a86g2-p-izhsy", "/solutions", "/solutions/video-surveillance", "/industries/healthcare", "/services", "/services/maintenance", "/about", "/projects", "/resources", "/resources/plan-storage", "/contact", "/privacy"];
 for (const path of kinds) await check(`WCAG A and AA rules on ${path}`, async () => {
   const p = await open(1280, 900, path);
   await p.waitForSelector(".page-hero h1");

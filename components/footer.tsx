@@ -33,7 +33,7 @@ export function Footer() {
           </nav>
         </div>
         <div className="legal">
-          <p>Haelsoft Security is an independent business and does not claim authorised Hikvision or Dahua partner, distributor or reseller status. Hikvision, Dahua and their product names are trademarks of their owners. Product images: Hikvision.</p>
+          <p>Haelsoft Security is an independent business and does not claim authorised Hikvision or Dahua partner, distributor or reseller status. Hikvision, Dahua and their product names are trademarks of their owners. Product images: Hikvision and Dahua.</p>
         </div>
       </div>
     </footer>

@@ -210,6 +210,7 @@
   .models > ul > li > img { width: 100%; height: 190px; object-fit: contain; margin: 26px 0 18px; }
   .no-picture { display: grid; place-content: center; justify-items: center; gap: 10px; border-radius: 14px; background: #f3f3f6; color: var(--color-steel); font-size: 14px; }
   .no-picture .icon { width: 44px; height: 44px; }
+  .page-media .cut-out.small { padding: 17%; }
   .page-media .no-picture { aspect-ratio: 1.3; border-radius: 0; background: none; font-size: 16px; }
   .page-media .no-picture .icon { width: 96px; height: 96px; }
   .models > ul > li > .no-picture { width: 100%; height: 190px; margin: 26px 0 18px; }

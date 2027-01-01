@@ -2,8 +2,7 @@ import { asset, siteUrl, to } from "@/lib/config";
 import { families, ranges, solutions } from "@/lib/content";
 import { familyDetails, familySlugs, type FamilySlug } from "@/lib/details";
 import { modelDetails } from "@/lib/model-details";
-import { dahuaTypes } from "@/lib/dahua";
-import { brandOf, isCamera, kindOf, models, type Model } from "@/lib/models";
+import { altOf, brandOf, isCamera, kindOf, models, type Model } from "@/lib/models";
 import { dahuaPath, familyPath, modelPath, solutionPath } from "@/lib/routes";
 import { LinkCards, ModelCard, RangeCard } from "./cards";
 import { DatasheetLink } from "./datasheet-link";
@@ -84,12 +83,11 @@ export function DahuaPage() {
       </PageHero>
       <section className="catalogue" aria-labelledby="dahua-models">
         <div className="wrap">
-          <div className="block-head"><h2 id="dahua-models">Dahua models</h2><p>Specifications are shown where we hold Dahua’s document for the exact model.</p></div>
+          <div className="block-head"><h2 id="dahua-models">Dahua models</h2><p>Specifications are shown where we hold Dahua’s document for the exact model. Where a card has no model number, we confirm it in the quotation.</p></div>
           <Finder brand="Dahua" />
         </div>
       </section>
-      <Section title="More from Dahua" text="Ask us about these too. We list each model here once its number is confirmed."><Points items={dahuaTypes} /></Section>
-      <Section title="Our relationship with Dahua" tone="soft">
+      <Section title="Our relationship with Dahua">
         <div className="notice"><p>We are an independent company. We do not claim authorised Dahua partner, distributor or reseller status, and Dahua has not endorsed this website.</p></div>
       </Section>
     </Shell>
@@ -113,7 +111,7 @@ export function ModelPage({ model: m }: { model: Model }) {
         trail={[products, { name: family.name, path: familyPath(family.name) }, { name: m.model!, path }]}
         eyebrow={`${m.label ?? brand} ${kind}`} title={m.title}
         text={<><span className="model-code">{m.model}</span>{d?.summary ?? "We have the name and number of this model, and are waiting for its datasheet."}</>}
-        media={m.image ? <img className="cut-out" src={asset(`/images/model-${m.image}.webp`)} width={800} height={600} alt={`${brand} ${m.title} camera`} /> : <NoPicture model={m} />}
+        media={m.image ? <img className={brand === "Dahua" ? "cut-out small" : "cut-out"} src={asset(`/images/model-${m.image}.webp`)} width={800} height={600} alt={altOf(m)} /> : <NoPicture model={m} />}
       >
         <EnquireLink className="button" context={quote}>Request a quote</EnquireLink>
         <EnquireLink className="button outline" context={{ ...quote, description: `Please confirm availability and lead time for ${m.model}.` }}>Confirm availability</EnquireLink>
