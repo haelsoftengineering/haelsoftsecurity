@@ -1,14 +1,15 @@
 import { asset, to } from "@/lib/config";
 import type { Range } from "@/lib/content";
-import type { Model } from "@/lib/models";
+import { brandOf, isCamera, type Model } from "@/lib/models";
 import { modelPath } from "@/lib/routes";
+import { NoPicture } from "./no-picture";
 import { Arrow, EnquireLink, Pending } from "./ui";
 
 export function ModelCard({ model: m }: { model: Model }) {
   return (
     <li className="model-card">
-      <span className="maker">Hikvision</span>
-      <img src={asset(`/images/model-${m.image}.webp`)} width={600} height={450} loading="lazy" decoding="async" alt={`Hikvision ${m.title} camera`} />
+      <span className="maker">{m.label ?? brandOf(m)}</span>
+      {m.image ? <img src={asset(`/images/model-${m.image}.webp`)} width={600} height={450} loading="lazy" decoding="async" alt={`${brandOf(m)} ${m.title}${isCamera(m) ? " camera" : ""}`} /> : <NoPicture model={m} />}
       <p className="category">{m.shape}</p>
       <h3>{m.slug ? <a href={to(modelPath(m))}>{m.title}</a> : m.title}</h3>
       {m.model ? <p className="model">{m.model}</p> : <p className="model"><Pending>Model number to be confirmed</Pending></p>}

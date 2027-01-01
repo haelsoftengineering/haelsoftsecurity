@@ -208,6 +208,12 @@
   .models > ul > li:not(.ask):hover { box-shadow: 0 20px 36px -22px rgb(20 20 30 / .35); }
   .maker { position: absolute; top: 16px; left: 16px; z-index: 1; padding: 3px 11px; border: 1px solid var(--color-line); border-radius: 99px; background: #fff; font-size: 13px; font-weight: 600; color: var(--color-steel); }
   .models > ul > li > img { width: 100%; height: 190px; object-fit: contain; margin: 26px 0 18px; }
+  .no-picture { display: grid; place-content: center; justify-items: center; gap: 10px; border-radius: 14px; background: #f3f3f6; color: var(--color-steel); font-size: 14px; }
+  .no-picture .icon { width: 44px; height: 44px; }
+  .page-media .no-picture { aspect-ratio: 1.3; border-radius: 0; background: none; font-size: 16px; }
+  .page-media .no-picture .icon { width: 96px; height: 96px; }
+  .models > ul > li > .no-picture { width: 100%; height: 190px; margin: 26px 0 18px; }
+  .inline-link { text-decoration: underline; text-underline-offset: 4px; }
   .models li h3 { font-size: 18px; font-weight: 650; line-height: 1.25; }
   .model { font-size: 16px; margin-top: 4px; color: var(--color-steel); overflow-wrap: anywhere; }
   .facts { display: grid; margin-top: 12px; font-size: 15px; line-height: 1.4; }
@@ -435,7 +441,8 @@
     .models > ul > li:not(.ask) { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 16px; padding: 16px; }
     .models > ul > li > .maker { display: none; }
     .models > ul > li > img { grid-row: 1 / 6; height: 110px; margin: 0; }
-    .models > ul > li:not(.ask) > :not(img) { grid-column: 2; }
+    .models > ul > li > .no-picture { grid-row: 1 / 6; height: 110px; margin: 0; padding: 6px; font-size: 13px; line-height: 1.2; text-align: center; }
+    .models > ul > li:not(.ask) > :not(img, .no-picture) { grid-column: 2; }
     .models .card-actions { padding-top: 6px; }
   }
   @media (max-width: 640px) { .utility .wrap > span:first-child { display: none; } .hero .button { width: 100%; } .node { padding: 4px 10px; font-size: 14px; } .price-chip { padding: 10px 14px; font-size: 15px; } .product-card { border-radius: 20px; } .product-card span { margin-top: 8px; font-size: 14px; line-height: 1.2; } }

@@ -13,8 +13,8 @@ export function GET() {
 
   const text = [
     `# ${business.name}`,
-    `> ${business.name} is a supplier and installer of Hikvision CCTV, access control and intercom systems, serving all of Nigeria. It also designs and maintains them. It is the security engineering and systems integration business of ${business.parent}, Nigeria.`,
-    "It is an independent business. It does not claim to be an authorised Hikvision partner, distributor or reseller. Prices are not published. They are given in a quotation.",
+    `> ${business.name} is a supplier and installer of Hikvision and Dahua CCTV, access control and intercom systems, serving all of Nigeria. It specialises in Hikvision. It also designs and maintains them. It is the security engineering and systems integration business of ${business.parent}, Nigeria.`,
+    "It is an independent business. It does not claim to be an authorised Hikvision or Dahua partner, distributor or reseller. Prices are not published. They are given in a quotation.",
     `## Contact\n\n${[...contact.map(([label, value]) => `- ${label}: ${value}`), `- Contact page: ${new URL("/contact", siteUrl).href}`].join("\n")}`,
     group("Products", under("/products")),
     group("Solutions", under("/solutions")),

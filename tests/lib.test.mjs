@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { enquiryTypes, validate } from "../lib/enquiry.ts";
+import { modelDetails } from "../lib/model-details.ts";
+import { models } from "../lib/models.ts";
 import { routes } from "../lib/routes.ts";
 import { storageTB } from "../lib/storage.ts";
 
@@ -25,10 +27,18 @@ test("bad email, local phone number, unknown option and unknown field are refuse
 test("16 cameras at 4 Mbps for 30 full days need about 20.7 TB", () => {
   assert.equal(storageTB(16, 4, 24, 30).toFixed(1), "20.7");
 });
-test("search titles and descriptions are filled in, unique and claim no Hikvision appointment", () => {
+test("search titles and descriptions are filled in, unique and claim no appointment by a maker", () => {
   for (const key of ["title", "description"]) {
     const values = routes.map((r) => r[key]);
     assert.equal(new Set(values).size, values.length);
     for (const value of values) assert.doesNotMatch(value, /undefined|dealer|distributor|authorised|official/i);
   }
+});
+test("every product address is used once, and every specification belongs to a listed product", () => {
+  const slugs = models.map((m) => m.slug).filter(Boolean);
+  assert.equal(new Set(slugs).size, slugs.length);
+  for (const slug of Object.keys(modelDetails)) assert.ok(slugs.includes(slug), slug);
+});
+test("a product shows facts only when its specification is held", () => {
+  for (const m of models.filter((m) => m.brand === "Dahua")) assert.equal(m.facts.length > 0, m.slug in modelDetails, m.model);
 });

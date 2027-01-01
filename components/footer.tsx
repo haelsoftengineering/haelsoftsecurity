@@ -1,6 +1,6 @@
 import { business, contactRows, to } from "@/lib/config";
 import { families, industries, solutions } from "@/lib/content";
-import { familyPath, industryPath, solutionPath } from "@/lib/routes";
+import { dahuaPath, familyPath, industryPath, solutionPath } from "@/lib/routes";
 import { ContactAction } from "./contact";
 import { EnquireLink, Logo, Pending } from "./ui";
 
@@ -26,14 +26,14 @@ export function Footer() {
             </dl>
           </div>
           <nav aria-label="Footer">
-            <div><h3>Products</h3><ul>{families.map((f) => <li key={f.name}><a href={to(familyPath(f.name))}>{f.name}</a></li>)}<li><a href={to("/products")}>All products</a></li></ul></div>
+            <div><h3>Products</h3><ul>{families.map((f) => <li key={f.name}><a href={to(familyPath(f.name))}>{f.name}</a></li>)}<li><a href={to(dahuaPath)}>Dahua products</a></li><li><a href={to("/products")}>All products</a></li></ul></div>
             <div><h3>Solutions</h3><ul>{solutions.map((s) => <li key={s.id}><a href={to(solutionPath(s.id))}>{s.name}</a></li>)}</ul></div>
             <div><h3>Industries</h3><ul>{industries.map((i) => <li key={i.id}><a href={to(industryPath(i.id))}>{i.name}</a></li>)}</ul></div>
             <div><h3>Company</h3><ul>{company.map(([label, href]) => <li key={label}><a href={to(href)}>{label}</a></li>)}</ul></div>
           </nav>
         </div>
         <div className="legal">
-          <p>Haelsoft Security is an independent business and does not claim authorised Hikvision partner, distributor or reseller status. Hikvision and its product names are trademarks of their owner. Product images: Hikvision.</p>
+          <p>Haelsoft Security is an independent business and does not claim authorised Hikvision or Dahua partner, distributor or reseller status. Hikvision, Dahua and their product names are trademarks of their owners. Product images: Hikvision.</p>
         </div>
       </div>
     </footer>
