@@ -1,12 +1,12 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { models as all, type Shape } from "@/lib/models";
+import { brandOf, models as all, type Shape } from "@/lib/models";
 import { ModelCard } from "./cards";
 import { EnquireLink } from "./ui";
 
 const filters = ["All", "Bullet", "Turret", "Dome", "Pan and tilt"] as const satisfies readonly (Shape | "All")[];
 
-const models = all.filter((m) => m.family === "video-surveillance");
+const models = all.filter((m) => m.family === "video-surveillance" && brandOf(m) === "Hikvision");
 
 export function Models({ heading }: { heading: ReactNode }) {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");

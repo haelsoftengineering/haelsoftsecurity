@@ -99,7 +99,7 @@ export const families: { name: string; short: string; icon: IconName; items: str
   { name: "Access control", short: "Access", icon: "access", items: "Face, fingerprint and card terminals, readers, controllers and locks" },
   { name: "Video intercom", short: "Intercom", icon: "intercom", items: "Villa and apartment door stations, and indoor stations" },
   { name: "Intrusion alarm", short: "Alarm", icon: "bell", items: "Control panels, detectors, contacts and sirens" },
-  { name: "Networking and transmission", short: "Networking", icon: "network", items: "PoE switches, wireless bridges, access points and routers" },
+  { name: "Networking and transmission", short: "Networking", icon: "network", items: "PoE switches, wireless links, routers, cable and power supplies" },
   { name: "Software and platforms", short: "Software", icon: "cloud", items: "Video and access management, by licence and deployment" },
 ];
 
@@ -135,7 +135,8 @@ export const faqs = [
   { q: "Can I watch my cameras from my phone?", a: "Many systems support remote viewing when the site has a suitable internet connection. We set it up with named users and strong passwords, and test it with you before handover." },
   { q: "What happens to recording when the power goes out?", a: "Cameras, switches and recorders all need backup power to keep recording. We size a UPS or other backup during design, and include surge protection." },
   { q: "How do I get a price?", a: "Send a quote request with as much as you know. We confirm models, availability and warranty terms in a written quotation, because these depend on the supply channel at the time." },
-  { q: "Are you an authorised Hikvision partner?", a: "Haelsoft Security is an independent business that specialises in Hikvision products and solutions. We do not claim any formal partner, distributor or reseller status." },
+  { q: "Are you an authorised Hikvision or Dahua partner?", a: "Haelsoft Security is an independent business that specialises in Hikvision and also supplies Dahua. We do not claim any formal partner, distributor or reseller status with either." },
+  { q: "Should I choose Hikvision or Dahua?", a: "Both make full ranges of cameras and recorders. We compare exact models for each position, then price and availability. If you already own a system, its recorder often decides, because some features work only between devices of the same brand." },
 ];
 
 export const outcomes: { icon: IconName; text: string }[] = [

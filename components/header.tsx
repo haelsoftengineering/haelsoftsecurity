@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { business, to } from "@/lib/config";
 import { families, industries, solutions } from "@/lib/content";
 import { services } from "@/lib/details";
-import { familyPath, industryPath, solutionPath } from "@/lib/routes";
+import { dahuaPath, familyPath, industryPath, solutionPath } from "@/lib/routes";
 import { ContactAction } from "./contact";
 import { Arrow, EnquireLink, Logo, Pending } from "./ui";
 
@@ -12,7 +12,7 @@ type Menu = { label: string; path: string; items?: Item[]; note?: string; all?: 
 
 const menus: Menu[] = [
   { label: "About", path: "/about" },
-  { label: "Products", path: "/products", all: "Search all products", note: "Hikvision product families, confirmed by model before we quote.", items: families.map((f) => ({ label: f.name, path: familyPath(f.name) })) },
+  { label: "Products", path: "/products", all: "Search all products", note: "Hikvision and Dahua, confirmed by model before we quote.", items: [...families.map((f) => ({ label: f.name, path: familyPath(f.name) })), { label: "Dahua products", path: dahuaPath }] },
   { label: "Solutions", path: "/solutions", all: "All solutions", note: "Start with what you need to protect.", items: solutions.map((s) => ({ label: s.name, path: solutionPath(s.id) })) },
   { label: "Industries", path: "/industries", all: "All industries", note: "How priorities change from one kind of site to the next.", items: industries.map((i) => ({ label: i.name, path: industryPath(i.id) })) },
   { label: "Services", path: "/services", all: "All services", note: "One team from first call to yearly service.", items: services.map((s) => ({ label: s.name, path: `/services/${s.slug}` })) },

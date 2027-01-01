@@ -1,4 +1,6 @@
-/** Copied from Hikvision’s own document for each exact model. Nothing is inferred from similar models. */
+import { dahuaDetails } from "./dahua.ts";
+
+/** Copied from the maker’s own document for each exact model. Nothing is inferred from similar models. */
 export type Details = {
   summary: string;
   features: string[];
@@ -139,4 +141,5 @@ export const modelDetails: Record<string, Details> = {
     note: "We have Hikvision’s product page for this model but not its datasheet, so power, size and weather rating are still to be confirmed. These cameras can report driving events, but only the responsible authority can enforce traffic law. On a public road, its approval is needed before design starts.",
     datasheet: { title: "iDS-TCS907-HIR product page, from a screenshot", date: "22 December 2026" },
   },
+  ...dahuaDetails,
 };

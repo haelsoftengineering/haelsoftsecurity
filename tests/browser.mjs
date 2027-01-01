@@ -66,16 +66,41 @@ await check("a page fills in its own enquiry", async () => {
   assert.match(await p.inputValue("#f-description"), /availability/);
   await p.close();
 });
+await check("every product page has its own call to action, and WhatsApp names the product", async () => {
+  const p = await open(1280, 900);
+  for (const { path } of routes.filter((r) => /^\/products\/[^/]+\/./.test(r.path))) {
+    await p.goto(address(path), { waitUntil: "load" });
+    assert.equal(await p.locator(".interested-panel").count(), 1, path);
+  }
+  await p.goto(address("/products/networking/dh-pfs3226-24et-240"), { waitUntil: "load" });
+  const link = await p.getAttribute(".interested-panel .whatsapp", "href");
+  assert.match(decodeURIComponent(link), /wa\.me\/\d+\?text=.*Dahua 24-port PoE Switch.*DH-PFS3226-24ET-240/);
+  await p.click('.interested-panel >> text="Request a quote"');
+  assert.match(await p.inputValue("#f-product"), /DH-PFS3226-24ET-240/);
+  await p.close();
+});
 await check("product search and filters find the right models", async () => {
   const p = await open(1280, 900, "/products");
-  const count = () => p.locator(".model-card").count();
+  const count = async () => Number((await p.innerText(".finder-count [role=status]")).match(/(\d+) models?$/)[1]);
   await p.fill("#finder-query", "ds2cd1023"); assert.equal(await count(), 2);
-  await p.click('text="Clear search and filters"'); assert.equal(await count(), 29);
-  await p.selectOption("#finder-family", "Traffic and number plates"); assert.equal(await count(), 18);
+  await p.click('text="Clear search and filters"'); assert.equal(await count(), 81);
+  await p.selectOption("#finder-brand", "Dahua"); assert.equal(await count(), 52);
+  await p.selectOption("#finder-brand", "");
+  await p.selectOption("#finder-family", "Traffic and number plates"); assert.equal(await count(), 21);
   await p.selectOption("#finder-family", "Video surveillance");
   await p.selectOption("#finder-use", "Perimeter"); await p.selectOption("#finder-resolution", "8 MP"); assert.equal(await count(), 2);
   await p.fill("#finder-query", "nothing like this"); assert.equal(await count(), 0);
   await p.waitForSelector('text="No listed model matches"');
+  await p.close();
+});
+await check("long lists open 12 at a time, and brand pages by family", async () => {
+  const p = await open(1280, 900, "/products/dahua");
+  const visible = () => p.locator(".model-card:visible").count();
+  assert.equal(await visible(), 12);
+  await p.click('text="Show 12 more"'); assert.equal(await visible(), 24);
+  await p.click('.finder .chips >> text=Access'); assert.equal(await visible(), 3);
+  assert.equal(await p.locator(".more").count(), 0);
+  await p.click('.finder .chips >> text=All'); assert.equal(await visible(), 12);
   await p.close();
 });
 await check("arrow keys move between solutions", async () => {
@@ -133,7 +158,7 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
     assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`), []);
   });
 }
-const kinds = ["/products", "/products/traffic", "/products/traffic/ids-tcm803-hi", "/products/access-control", "/products/video-surveillance/ids-2cd5387g2-v-xs", "/products/video-surveillance/ids-2cd7a86g2-p-izhsy", "/solutions", "/solutions/video-surveillance", "/industries/healthcare", "/services", "/services/maintenance", "/about", "/projects", "/resources", "/resources/plan-storage", "/contact", "/privacy"];
+const kinds = ["/products", "/products/dahua", "/products/networking", "/products/intrusion-alarm", "/products/networking/dh-pfs3226-24et-240", "/products/video-surveillance/ez-ipc-b1b40p", "/products/traffic", "/products/traffic/ids-tcm803-hi", "/products/access-control", "/products/video-surveillance/ids-2cd5387g2-v-xs", "/products/video-surveillance/ids-2cd7a86g2-p-izhsy", "/solutions", "/solutions/video-surveillance", "/industries/healthcare", "/services", "/services/maintenance", "/about", "/projects", "/resources", "/resources/plan-storage", "/contact", "/privacy"];
 for (const path of kinds) await check(`WCAG A and AA rules on ${path}`, async () => {
   const p = await open(1280, 900, path);
   await p.waitForSelector(".page-hero h1");

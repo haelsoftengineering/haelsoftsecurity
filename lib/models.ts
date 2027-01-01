@@ -1,9 +1,19 @@
+import { dahuaModels } from "./dahua.ts";
 import type { FamilySlug } from "./details.ts";
 
-export type Shape = "Bullet" | "Turret" | "Dome" | "Pan and tilt" | "Checkpoint camera" | "Number plate camera" | "Traffic flow camera" | "Incident detection camera" | "Container number camera" | "Axle counting camera" | "Mobile system";
+export type Shape = "Bullet" | "Turret" | "Dome" | "Pan and tilt" | "Checkpoint camera" | "Number plate camera" | "Traffic flow camera" | "Incident detection camera" | "Container number camera" | "Axle counting camera" | "Mobile system" | "Network recorder" | "PoE switch" | "Power supply" | "Cable" | "PTZ" | "Traffic camera" | "Video recorder" | "LED display" | "Face terminal" | "Attendance terminal" | "Intercom kit" | "Retail anti-theft" | "UPS";
+
+export type Brand = "Hikvision" | "Dahua";
 
 export type Model = {
-  image: string;
+  /** Left out for Hikvision, the lead brand. Read it with brandOf. */
+  brand?: Brand;
+  /** Shown on the card in place of the brand, for a brand within the brand. */
+  label?: string;
+  /** True when the maker lists this model among its discontinued products. */
+  discontinued?: true;
+  /** Null until a picture that we may publish has been supplied. */
+  image: string | null;
   title: string;
   shape: Shape;
   /** Exact manufacturer code. Null means Haelsoft still has to confirm it, and the card says so. */
@@ -15,6 +25,7 @@ export type Model = {
   family: FamilySlug;
   /** Left out when the supplied material does not say. */
   megapixels?: number;
+  /** Empty when the supplied material does not say. */
   technology: string;
   use: string;
   /** Set once the exact model is known. Models without one have no page of their own. */
@@ -24,6 +35,8 @@ export type Model = {
 const listing = "Hikvision Africa product list, screenshot supplied 22 December 2026";
 const pictures = "Product picture and name supplied 22 December 2026";
 const reviewed = "2026-12-22";
+
+export const isCamera = (m: Pick<Model, "family">) => ["video-surveillance", "traffic", "hd-analog"].includes(m.family);
 
 export const models: Model[] = [
   {
@@ -194,6 +207,21 @@ export const models: Model[] = [
     facts: [],
     source: pictures, reviewed,
   },
+  // Products with a picture come first, cameras before the rest.
+  ...dahuaModels.filter((m) => m.image && isCamera(m)),
+  ...dahuaModels.filter((m) => m.image && !isCamera(m)),
+  ...dahuaModels.filter((m) => !m.image),
 ];
+
+export const brandOf = (m: Pick<Model, "brand">): Brand => m.brand ?? "Hikvision";
+
+/** What the product is, as written in the middle of a sentence. */
+export const kindOf = (m: Pick<Model, "shape">) => {
+  const kind = ["Bullet", "Turret", "Dome", "Pan and tilt", "PTZ"].includes(m.shape) ? `${m.shape} camera` : m.shape;
+  return kind.replace(/^[A-Z](?=[a-z]+\b)/, (c) => c.toLowerCase());
+};
+
+/** Text for the picture of a product. */
+export const altOf = (m: Pick<Model, "brand" | "title" | "family">) => `${brandOf(m)} ${m.title}${isCamera(m) && !/camera/i.test(m.title) ? " camera" : ""}`;
 
 export const modelBySlug = (slug: string) => models.find((m) => m.slug === slug);

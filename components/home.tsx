@@ -1,5 +1,5 @@
 import { asset, business, to } from "@/lib/config";
-import { modelPath } from "@/lib/routes";
+import { dahuaPath, modelPath } from "@/lib/routes";
 import { audiences, faqs, outcomes, ranges, stages } from "@/lib/content";
 import { Ecosystem } from "./ecosystem";
 import { Fluid } from "./fluid";
@@ -22,7 +22,7 @@ function Hero() {
         <div className="hero-copy">
           <Eyebrow>Hikvision supplier and installer in Nigeria</Eyebrow>
           <h1 id="hero-title">Intelligent Security. <em>Engineered for Protection.</em></h1>
-          <p>Haelsoft Security supplies and installs Hikvision CCTV, access control and intercom systems across Nigeria. We design each system for its site, and maintain it after handover.</p>
+          <p>Haelsoft Security supplies and installs Hikvision and Dahua CCTV, access control and intercom systems across Nigeria. We design each system for its site, and maintain it after handover.</p>
           <div className="actions">
             <EnquireLink className="button" context={{ type: "survey", source: "Hero" }}>Request a security consultation</EnquireLink>
             <a className="button dark" href={to("/products")}>Explore Hikvision products <Arrow /></a>
@@ -70,7 +70,7 @@ function About() {
         <div>
           <Eyebrow>About Haelsoft Security</Eyebrow>
           <h2 id="about-title">We plan what every camera should see <em>before we mount one.</em></h2>
-          <p>Haelsoft Security is the security engineering and systems integration business of {business.parent}. We are independent, and we specialise in Hikvision technology.</p>
+          <p>Haelsoft Security is the security engineering and systems integration business of {business.parent}. We are independent, and we specialise in Hikvision technology. We also supply Dahua.</p>
           <ul className="pillars">
             <li><h3>Design</h3><p>A survey, then a coverage plan you can check.</p></li>
             <li><h3>Install</h3><p>Mounted, cabled, labelled and tested with you.</p></li>
@@ -108,7 +108,7 @@ function Catalogue() {
   return (
     <section className="catalogue" aria-labelledby="catalogue-title">
       <div className="wrap">
-        <Models heading={<><Eyebrow>From the range</Eyebrow><h2 id="catalogue-title">Camera models</h2><p>Prices are not shown online. We confirm the exact model, price and availability in a quotation.</p></>} />
+        <Models heading={<><Eyebrow>From the range</Eyebrow><h2 id="catalogue-title">Camera models</h2><p>Prices are not shown online. We confirm the exact model, price and availability in a quotation. We also supply <a className="inline-link" href={to(dahuaPath)}>Dahua products</a>.</p></>} />
         <h3 className="ranges-title">Hikvision ranges to know</h3>
         <ul className="cards five">{ranges.map((r) => <RangeCard key={r.slug} range={r} />)}</ul>
       </div>

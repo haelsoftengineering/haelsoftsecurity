@@ -51,12 +51,13 @@ Still to come: the full privacy notice (data controller, lawful basis under the 
 
 - `lib/models.ts`: camera models, each with its source and review date
 - `lib/model-details.ts`: full specifications, copied from Hikvision's document for each exact model
+- `lib/dahua.ts`: Dahua models, their specifications, including those still waiting for a model number. Dahua has its own page at `/products/dahua`
 - `lib/details.ts`: longer text for families, solutions, industries, services and guides
 - `lib/content.ts`: short summaries, product ranges, stages and FAQs
 - `lib/enquiry.ts`: the four forms and their rules, shared by browser and server
 - `public/brand`: proposed logo files
 
-Before you add a product, take its exact model and facts from Hikvision's datasheet for that model, and note the source beside it. Never copy facts from a similar model. A model without a number has no page of its own.
+Before you add a product, take its exact model and facts from the maker's datasheet for that model, and note the source beside it. Never copy facts from a similar model. A model without a number has no page of its own.
 
 ## Checks
 

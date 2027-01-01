@@ -3,7 +3,7 @@ import { faqs } from "@/lib/content";
 import { guides } from "@/lib/details";
 import { enquiryTypes, type EnquiryType } from "@/lib/enquiry";
 import { modelDetails } from "@/lib/model-details";
-import { models } from "@/lib/models";
+import { brandOf, models } from "@/lib/models";
 import { Faqs, LinkCards } from "./cards";
 import { Library, type LibraryItem } from "./library";
 import { PageHero, Points, Section, Ticks } from "./page";
@@ -34,8 +34,8 @@ export function AboutPage() {
           { name: "Care after handover", text: "Maintenance covers cleaning, health checks and planned upgrades." },
         ]} />
       </Section>
-      <Section title="Our relationship with Hikvision">
-        <div className="notice"><p>We are an independent company that specialises in Hikvision technology. We are not a Hikvision subsidiary, and Hikvision has not endorsed this website. If we receive a formal partner status, we will state it here with its exact wording.</p></div>
+      <Section title="Our relationship with Hikvision and Dahua">
+        <div className="notice"><p>We are an independent company that specialises in Hikvision technology and also supplies Dahua products. We are not a subsidiary of either company, and neither has endorsed this website. If we receive a formal partner status, we will state it here with its exact wording.</p></div>
       </Section>
     </Shell>
   );
@@ -63,7 +63,7 @@ export function ResourcesPage() {
     ...guides.map((g) => ({ kind: "Guide" as const, name: g.title, text: `${g.summary} ${g.minutes} minute read.`, href: `/resources/${g.slug}` })),
     ...models.flatMap((m) => {
       const sheet = m.slug && modelDetails[m.slug]?.datasheet;
-      return sheet && sheet.url ? [{ kind: "Datasheet" as const, name: m.model!, text: `${m.title}. ${sheet.date}.`, href: sheet.url, external: true }] : [];
+      return sheet && sheet.url ? [{ kind: "Datasheet" as const, name: m.model!, text: `${m.title}. ${sheet.date}.`, href: sheet.url, external: brandOf(m) }] : [];
     }),
   ];
   return (

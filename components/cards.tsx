@@ -1,22 +1,26 @@
 import { asset, to } from "@/lib/config";
 import type { Range } from "@/lib/content";
-import type { Model } from "@/lib/models";
+import { familyDetails } from "@/lib/details";
+import { altOf, brandOf, type Model } from "@/lib/models";
 import { modelPath } from "@/lib/routes";
+import { ContactAction } from "./contact";
+import { NoPicture } from "./no-picture";
 import { Arrow, EnquireLink, Pending } from "./ui";
 
-export function ModelCard({ model: m }: { model: Model }) {
+export function ModelCard({ model: m, hidden }: { model: Model; hidden?: boolean }) {
   return (
-    <li className="model-card">
-      <span className="maker">Hikvision</span>
-      <img src={asset(`/images/model-${m.image}.webp`)} width={600} height={450} loading="lazy" decoding="async" alt={`Hikvision ${m.title} camera`} />
+    <li className="model-card" hidden={hidden}>
+      <span className="maker">{m.label ?? brandOf(m)}</span>
+      {m.image ? <img src={asset(`/images/model-${m.image}.webp`)} width={600} height={450} loading="lazy" decoding="async" alt={altOf(m)} /> : <NoPicture model={m} />}
       <p className="category">{m.shape}</p>
       <h3>{m.slug ? <a href={to(modelPath(m))}>{m.title}</a> : m.title}</h3>
       {m.model ? <p className="model">{m.model}</p> : <p className="model"><Pending>Model number to be confirmed</Pending></p>}
       {m.facts.length > 0 && <ul className="facts">{m.facts.map((f) => <li key={f}>{f}</li>)}</ul>}
       <div className="card-actions">
-        <EnquireLink className="go" context={{ type: "quote", solution: "CCTV", product: m.model ? `${m.title} (${m.model})` : m.title, source: `Model: ${m.model ?? m.title}` }}>
+        <EnquireLink className="go" context={{ type: "quote", solution: familyDetails[m.family].solution, product: m.model ? `${m.title} (${m.model})` : m.title, source: `Model: ${m.model ?? m.title}` }}>
           Request a quote<span className="sr"> for {m.title}</span>
         </EnquireLink>
+        <ContactAction channel="whatsapp" className="go whatsapp-link" source={`Model: ${m.model ?? m.title}`} product={`${brandOf(m)} ${m.title}${m.model ? ` (${m.model})` : ""}`}>WhatsApp<span className="sr"> about {m.title}</span></ContactAction>
       </div>
     </li>
   );

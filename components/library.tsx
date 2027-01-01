@@ -4,7 +4,7 @@ import { to } from "@/lib/config";
 import { track } from "@/lib/events";
 import { Arrow } from "./ui";
 
-export type LibraryItem = { kind: "Guide" | "Datasheet"; name: string; text: string; href: string; external?: boolean };
+export type LibraryItem = { kind: "Guide" | "Datasheet"; name: string; text: string; href: string; /** The maker whose site holds the file. */ external?: string };
 const kinds = ["All", "Guide", "Datasheet"] as const;
 
 export function Library({ items }: { items: LibraryItem[] }) {
@@ -32,7 +32,7 @@ export function Library({ items }: { items: LibraryItem[] }) {
               <span className="category">{i.kind}</span>
               <b>{i.name}</b>
               <span>{i.text}</span>
-              <span className="go">{i.external ? "Open the PDF on Hikvision’s site" : "Read the guide"}{i.external && <span className="sr"> (opens in a new tab)</span>} <Arrow /></span>
+              <span className="go">{i.external ? `Open the PDF on ${i.external}’s site` : "Read the guide"}{i.external && <span className="sr"> (opens in a new tab)</span>} <Arrow /></span>
             </a>
           </li>
         ))}
