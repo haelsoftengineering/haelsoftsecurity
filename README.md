@@ -29,6 +29,8 @@ Cloudflare builds the site from this repository on each push to `main`, with the
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
 
+If a push to `main` does not reach the live site, open the Worker in Cloudflare, then Settings > Builds. A message that the project is disconnected from Git means Cloudflare has lost access to this repository on GitHub. Reconnect it, then push again, because missed pushes are not built.
+
 To connect the enquiry service, add `ENQUIRY_API_URL` and the secret `ENQUIRY_API_TOKEN` to the Worker. Until then the form says that it is not open and gives the phone number.
 
 ## Search engines and AI agents
